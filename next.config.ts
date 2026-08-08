@@ -57,6 +57,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Compress responses with Gzip/Brotli to reduce mobile data transfer sizes
+  compress: true,
+  // Optimize package imports for large icon and utility libraries to reduce JS bundle size
+  experimental: {
+    optimizePackageImports: ["lucide-react", "framer-motion", "@clerk/nextjs", "date-fns"],
+  },
   // Never bundle MapTiler on the server — it uses browser-only globals (window, navigator, WebGL)
   serverExternalPackages: ["@maptiler/sdk"],
   // Turbopack is the default bundler in Next.js 16

@@ -336,9 +336,7 @@ Return ONLY the JSON matching the provided schema.
     }
 
     return NextResponse.json({ success: true, itinerary });
-  } catch (error: any  ) {
-    console.error("Gemini generation error:", error);
-
+  } catch (error: any) {
     console.error("Gemini generation error:", error);
 
     // Fallback to demo itinerary for ALL errors (quota, JSON parsing, API down, etc.)

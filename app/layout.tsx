@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
-import CustomCursor from "@/components/ui/CustomCursor";
-import NoraChat from "@/components/ui/NoraChat";
+import DynamicNoraChat from "@/components/ui/DynamicNoraChat";
 import { ToastContainer } from "@/components/ui/Toast";
 import { ClerkProvider } from "@clerk/nextjs";
 
@@ -32,6 +31,10 @@ export default function RootLayout({
     return (
       <html lang="en" className="h-full antialiased dark">
         <head>
+          <link rel="preconnect" href="https://api.fontshare.com" />
+          <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
+          <link rel="dns-prefetch" href="https://api.fontshare.com" />
+          <link rel="dns-prefetch" href="https://cdn.fontshare.com" />
           <link href="https://api.fontshare.com/v2/css?f[]=clash-display@200,300,400,500,600,700&f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet" />
         </head>
         <body className="antialiased min-h-screen bg-[#050A18] text-[#E8F0FF] flex flex-col items-center justify-center p-6 text-center">
@@ -65,6 +68,12 @@ export default function RootLayout({
     <ClerkProvider publishableKey={publishableKey}>
       <html lang="en" className="h-full antialiased dark">
         <head>
+          {/* Preconnect & DNS prefetch to reduce font & image network latency on mobile */}
+          <link rel="preconnect" href="https://api.fontshare.com" />
+          <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
+          <link rel="dns-prefetch" href="https://api.fontshare.com" />
+          <link rel="dns-prefetch" href="https://cdn.fontshare.com" />
+          <link rel="dns-prefetch" href="https://images.unsplash.com" />
           <link href="https://api.fontshare.com/v2/css?f[]=clash-display@200,300,400,500,600,700&f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet" />
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -72,8 +81,7 @@ export default function RootLayout({
         </head>
         <body className="antialiased min-h-screen selection:bg-amber/30 selection:text-amber">
           <AuthProvider>
-            <CustomCursor />
-            <NoraChat />
+            <DynamicNoraChat />
             <ToastContainer />
             {children}
           </AuthProvider>

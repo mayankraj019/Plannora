@@ -191,7 +191,7 @@ export default function PlanWizard() {
                 <div className="mt-4 border-2 border-amber/20 rounded-xl bg-ivory/30 dark:bg-midnight/50 overflow-x-auto w-full max-w-full flex justify-start sm:justify-center p-2">
                   <DayPicker
                     mode="range"
-                    selected={{ from: dates.from || undefined, to: dates.to || undefined }}
+                    selected={{ from: dates.from ? new Date(dates.from) : undefined, to: dates.to ? new Date(dates.to) : undefined }}
                     onSelect={(range) => setDates({ from: range?.from || null, to: range?.to || null })}
                     className="custom-calendar mx-auto sm:mx-0"
                   />

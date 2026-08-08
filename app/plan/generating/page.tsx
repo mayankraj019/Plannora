@@ -73,9 +73,12 @@ export default function GeneratingPage() {
       // Use pre-selected geocoded coordinates if available, otherwise geocode CLIENT-SIDE
       const geoCoords = destination?.coordinates || await geocodeDestination(destName);
 
+      const dateFrom = dates.from ? new Date(dates.from) : null;
+      const dateTo = dates.to ? new Date(dates.to) : null;
+
       const days =
-        dates.from && dates.to
-          ? Math.max(1, Math.ceil((dates.to.getTime() - dates.from.getTime()) / (1000 * 60 * 60 * 24)))
+        dateFrom && dateTo && !isNaN(dateFrom.getTime()) && !isNaN(dateTo.getTime())
+          ? Math.max(1, Math.ceil((dateTo.getTime() - dateFrom.getTime()) / (1000 * 60 * 60 * 24)))
           : 3;
 
       try {
@@ -103,8 +106,8 @@ export default function GeneratingPage() {
             destinationCoordinates: geoCoords,
             user_destination: destName,
             user_dates:
-              dates.from && dates.to
-                ? `${dates.from.toLocaleDateString()} - ${dates.to.toLocaleDateString()}`
+              dateFrom && dateTo && !isNaN(dateFrom.getTime()) && !isNaN(dateTo.getTime())
+                ? `${dateFrom.toLocaleDateString()} - ${dateTo.toLocaleDateString()}`
                 : "Upcoming",
             user_duration: days,
             user_companions: companions,
