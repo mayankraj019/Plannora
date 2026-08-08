@@ -1,10 +1,10 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { ImageIcon, X, Maximize2 } from "lucide-react";
+import { X, Maximize2 } from "lucide-react";
 import { useState, useEffect } from "react";
 
-interface UnsplashPhoto {
+interface GalleryPhoto {
   id: string;
   urls: {
     regular: string;
@@ -13,56 +13,60 @@ interface UnsplashPhoto {
   alt_description: string;
 }
 
+const FALLBACK_POOLS = [
+  "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=80",
+  "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&q=80",
+  "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800&q=80",
+];
+
 export default function DestinationGallery({ destination }: { destination: string }) {
-  const [images, setImages] = useState<UnsplashPhoto[]>([]);
-  const [selectedImage, setSelectedImage] = useState<UnsplashPhoto | null>(null);
+  const [images, setImages] = useState<GalleryPhoto[]>([]);
+  const [selectedImage, setSelectedImage] = useState<GalleryPhoto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [failedIndices, setFailedIndices] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
+    let isCancelled = false;
     const fetchImages = async () => {
-      const accessKey = process.env.NEXT_PUBLIC_UNSPLASH_ACCESS_KEY;
-      if (!accessKey) {
-        console.warn("Unsplash Access Key missing. Add NEXT_PUBLIC_UNSPLASH_ACCESS_KEY to .env");
-        setIsLoading(false);
-        return;
-      }
-
+      setIsLoading(true);
       try {
-        const destName = destination.split(',')[0].trim();
-        const response = await fetch(
-          `https://api.unsplash.com/search/photos?query=${encodeURIComponent(destName + " travel landmark")}&per_page=3&client_id=${accessKey}`
-        );
+        const destName = destination ? destination.split(',')[0].trim() : "Travel";
+        const response = await fetch(`/api/images?query=${encodeURIComponent(destName)}&format=json&count=3`);
         const data = await response.json();
-        if (data.results) {
-          setImages(data.results);
+        if (!isCancelled && data.success && Array.isArray(data.images) && data.images.length > 0) {
+          setImages(data.images);
         }
       } catch (error) {
-        console.error("Error fetching Unsplash images:", error);
+        console.error("Error fetching destination gallery images:", error);
       } finally {
-        setIsLoading(false);
+        if (!isCancelled) setIsLoading(false);
       }
     };
 
     fetchImages();
+    return () => { isCancelled = true; };
   }, [destination]);
 
-  // Fallback images if API fails or key is missing
-  const fallbackImages = [
-    `https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=80`,
-    `https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&q=80`,
-    `https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&q=80`,
-  ];
+  const handleImageError = (idx: number) => {
+    setFailedIndices(prev => ({ ...prev, [idx]: true }));
+  };
 
   const renderImage = (idx: number) => {
     const img = images[idx];
     const span = idx === 0 ? "col-span-2 row-span-2" : "col-span-1 row-span-1";
-    const src = img ? img.urls.regular : fallbackImages[idx];
+    const src = (failedIndices[idx] || !img)
+      ? FALLBACK_POOLS[idx % FALLBACK_POOLS.length]
+      : img.urls.regular || img.urls.small;
 
     return (
       <motion.div
         key={idx}
         layoutId={`img-${idx}`}
-        onClick={() => img && setSelectedImage(img)}
+        onClick={() => setSelectedImage({
+          id: img?.id || `fallback_${idx}`,
+          urls: { regular: src, small: src },
+          alt_description: img?.alt_description || destination
+        })}
         className={`relative overflow-hidden group ${span} bg-ivory/5 cursor-zoom-in`}
       >
         <motion.img
@@ -70,6 +74,7 @@ export default function DestinationGallery({ destination }: { destination: strin
           transition={{ duration: 0.4 }}
           src={src}
           alt={img?.alt_description || destination}
+          onError={() => handleImageError(idx)}
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -102,12 +107,11 @@ export default function DestinationGallery({ destination }: { destination: strin
             </motion.button>
 
             <motion.div
-              layoutId={`img-${images.indexOf(selectedImage)}`}
+              layoutId={`img-${images.findIndex(i => i.id === selectedImage.id)}`}
               className="relative max-w-5xl w-full max-h-full rounded-2xl overflow-hidden shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-               { }
-<img
+              <img
                 src={selectedImage.urls.regular}
                 alt={selectedImage.alt_description}
                 className="w-full h-full object-contain"
@@ -117,7 +121,7 @@ export default function DestinationGallery({ destination }: { destination: strin
                   {selectedImage.alt_description || destination}
                 </p>
                 <p className="text-white/60 text-xs uppercase tracking-widest mt-1">
-                  via Unsplash
+                  {destination} Photo
                 </p>
               </div>
             </motion.div>
