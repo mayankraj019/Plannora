@@ -1,12 +1,10 @@
 import type { NextConfig } from "next";
 
-const isProd = process.env.NODE_ENV === "production";
-
 const cspHeader = `
   default-src 'self';
   script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.plannora.co.in https://*.clerk.services https://challenges.cloudflare.com https://va.vercel-scripts.com https://cdn.maptiler.com https://*.maptiler.com;
   style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com https://api.maptiler.com https://cdn.maptiler.com https://*.maptiler.com;
-  img-src 'self' data: blob: https://*.unsplash.com https://images.unsplash.com https://plus.unsplash.com https://upload.wikimedia.org https://*.wikimedia.org https://*.imgix.net https://flagcdn.com https://img.clerk.com https://images.clerk.dev https://*.clerk.com https://*.supabase.co https://api.maptiler.com https://cdn.maptiler.com https://*.maptiler.com https://raw.githubusercontent.com https://*.githubusercontent.com https://loremflickr.com;
+  img-src 'self' data: blob: https://images.unsplash.com https://plus.unsplash.com https://loremflickr.com https://flagcdn.com https://img.clerk.com https://images.clerk.dev https://*.clerk.com https://*.supabase.co https://api.maptiler.com https://cdn.maptiler.com https://*.maptiler.com;
   font-src 'self' data: https://api.fontshare.com https://cdn.fontshare.com https://fonts.gstatic.com https://cdn.maptiler.com https://*.maptiler.com;
   connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.plannora.co.in https://*.clerk.services https://api.clerk.com https://clerk-telemetry.com https://*.clerk-telemetry.com https://*.supabase.co wss://*.supabase.co https://api.maptiler.com https://events.maptiler.com https://cdn.maptiler.com https://*.maptiler.com https://api.unsplash.com https://ipapi.co https://api.bigdatacloud.net https://gist.githubusercontent.com https://generativelanguage.googleapis.com https://*.vercel-insights.com https://vitals.vercel-insights.com;
   frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.plannora.co.in https://challenges.cloudflare.com;
@@ -16,7 +14,7 @@ const cspHeader = `
   base-uri 'self';
   form-action 'self' https://clerk.plannora.co.in https://*.clerk.accounts.dev https://*.clerk.com https://www.google.com;
   frame-ancestors 'self';
-  ${isProd ? "upgrade-insecure-requests;" : ""}
+  upgrade-insecure-requests;
 `.replace(/\s{2,}/g, " ").trim();
 
 const securityHeaders = [

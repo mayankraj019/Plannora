@@ -74,7 +74,6 @@ export default function DestinationGallery({ destination }: { destination: strin
           transition={{ duration: 0.4 }}
           src={src}
           alt={img?.alt_description || destination}
-          referrerPolicy="no-referrer"
           onError={() => handleImageError(idx)}
           className="w-full h-full object-cover"
         />
@@ -115,8 +114,7 @@ export default function DestinationGallery({ destination }: { destination: strin
               <img
                 src={selectedImage.urls.regular}
                 alt={selectedImage.alt_description}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
               <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent">
                 <p className="text-white font-display text-lg font-semibold">

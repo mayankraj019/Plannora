@@ -51,8 +51,6 @@ export default function DestinationsPage() {
   const [tag, setTag] = useState("All");
   const [countries, setCountries] = useState<CountryData[]>([]);
   const [loading, setLoading] = useState(true);
-  const [failedImgs, setFailedImgs] = useState<Record<string, boolean>>({});
-  const [failedFlags, setFailedFlags] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     async function fetchCountries() {
@@ -235,20 +233,10 @@ export default function DestinationsPage() {
                 >
                    { }
 <img
-                    src={
-                      failedImgs[city.name]
-                        ? IMAGE_POOL[Math.abs(city.name.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)) % IMAGE_POOL.length]
-                        : city.img
-                    }
+                    src={city.img}
                     alt={city.name}
-                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     loading="lazy"
-                    onError={() => {
-                      if (!failedImgs[city.name]) {
-                        setFailedImgs(prev => ({ ...prev, [city.name]: true }));
-                      }
-                    }}
                   />
                   {/* Gradient */}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#050A18] via-[#050A18]/20 to-transparent" />
@@ -281,13 +269,11 @@ export default function DestinationsPage() {
                       <p className="text-white font-display font-bold text-sm truncate">{city.name}</p>
                       <p className="text-[11px] font-mono truncate" style={{ color: "rgba(0,245,255,0.65)" }}>{city.country}</p>
                     </div>
-                    {city.flag && !failedFlags[city.name] && (
+                    {city.flag && (
                       <img 
                         src={city.flag} 
-                        alt={`${city.name} Flag`}
-                        referrerPolicy="no-referrer" 
+                        alt={`${city.name} Flag`} 
                         className="w-5 h-3.5 object-cover rounded-sm border border-white/10 shrink-0 shadow-sm"
-                        onError={() => setFailedFlags(prev => ({ ...prev, [city.name]: true }))}
                       />
                     )}
                   </div>
