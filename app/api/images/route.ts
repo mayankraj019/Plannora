@@ -94,6 +94,15 @@ const CURATED_DESTINATION_MAP: Record<string, PhotoItem[]> = {
     { id: "ldn_1", urls: { regular: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200&q=80", small: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&q=80" }, alt_description: "Big Ben & Thames London" },
     { id: "ldn_2", urls: { regular: "https://images.unsplash.com/photo-1520986606214-8b456906c813?w=1200&q=80", small: "https://images.unsplash.com/photo-1520986606214-8b456906c813?w=600&q=80" }, alt_description: "Tower Bridge London" },
     { id: "ldn_3", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/London_Eye_-_tunliweb.no.JPG/1280px-London_Eye_-_tunliweb.no.JPG", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/London_Eye_-_tunliweb.no.JPG/1280px-London_Eye_-_tunliweb.no.JPG" }, alt_description: "London Eye" },
+  ],
+  rome: [
+    { id: "rom_1", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/800px-Colosseo_2020.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/800px-Colosseo_2020.jpg" }, alt_description: "Colosseum, Rome" },
+  ],
+  sydney: [
+    { id: "syd_1", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Sydney_Opera_House_-_July_2006.jpg/800px-Sydney_Opera_House_-_July_2006.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Sydney_Opera_House_-_July_2006.jpg/800px-Sydney_Opera_House_-_July_2006.jpg" }, alt_description: "Sydney Opera House" },
+  ],
+  barcelona: [
+    { id: "bcn_1", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Bas%C3%ADlica_de_la_Sagrada_Fam%C3%ADlia_2021.jpg/800px-Bas%C3%ADlica_de_la_Sagrada_Fam%C3%ADlia_2021.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Bas%C3%ADlica_de_la_Sagrada_Fam%C3%ADlia_2021.jpg/800px-Bas%C3%ADlica_de_la_Sagrada_Fam%C3%ADlia_2021.jpg" }, alt_description: "Sagrada Familia, Barcelona" },
   ]
 };
 
@@ -125,54 +134,136 @@ async function fetchFromUnsplash(query: string, count: number = 3): Promise<Phot
   return [];
 }
 
+const COUNTRY_NAME_ALIASES: Record<string, string> = {
+  "côte d'ivoire": "Ivory Coast",
+  "cote d'ivoire": "Ivory Coast",
+  "congo (democratic republic)": "Democratic Republic of the Congo",
+  "congo (democratic republic of the)": "Democratic Republic of the Congo",
+  "democratic republic of the congo": "Democratic Republic of the Congo",
+  "congo": "Republic of the Congo",
+  "republic of the congo": "Republic of the Congo",
+  "central african republic": "Central African Republic",
+  "chad": "Chad",
+  "comoros": "Comoros",
+  "cook islands": "Cook Islands",
+  "costa rica": "Costa Rica",
+  "czechia": "Czech Republic",
+  "eswatini": "Eswatini",
+  "timor-leste": "East Timor",
+  "cabo verde": "Cape Verde",
+  "north macedonia": "North Macedonia",
+  "state of palestine": "Palestine",
+  "palestine": "Palestine",
+  "syrian arab republic": "Syria",
+  "lao people's democratic republic": "Laos",
+  "viet nam": "Vietnam",
+  "russian federation": "Russia",
+  "united states of america": "United States",
+  "united kingdom of great britain and northern ireland": "United Kingdom",
+  "tanzania, united republic of": "Tanzania",
+  "bolivia (plurinational state of)": "Bolivia",
+  "venezuela (bolivarian republic of)": "Venezuela",
+  "micronesia (federated states of)": "Micronesia",
+  "moldova (republic of)": "Moldova",
+  "brunei darussalam": "Brunei",
+  "iran (islamic republic of)": "Iran",
+  "korea (republic of)": "South Korea",
+  "korea (democratic people's republic of)": "North Korea",
+};
+
+function resolveCountryQuery(rawName: string): string[] {
+  const lower = rawName.toLowerCase().trim();
+  const alias = COUNTRY_NAME_ALIASES[lower];
+  
+  const cleaned = rawName
+    .replace(/\s*\(.*?\)\s*/g, "")
+    .replace(/,.*$/, "")
+    .replace(/\b(Republic of|Kingdom of|Federated States of|Islamic Republic of|Plurinational State of|State of|Union of|United Republic of|People's Democratic Republic of|Democratic Republic of the|Democratic Republic of|Commonwealth of)\b/gi, "")
+    .trim();
+
+  const set = new Set<string>();
+  if (alias) set.add(alias);
+  if (cleaned) set.add(cleaned);
+  if (rawName) set.add(rawName);
+
+  return Array.from(set);
+}
+
 async function fetchFromWikipedia(query: string, count: number = 3): Promise<PhotoItem[]> {
-  const cleanQuery = query.split(",")[0].trim();
+  const rawQuery = query.split(",")[0].trim();
+  const searchCandidates = resolveCountryQuery(rawQuery);
   const images: PhotoItem[] = [];
 
-  try {
-    const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleanQuery)}&gsrlimit=12&prop=pageimages&pithumbsize=1200&format=json`;
-    const res = await fetch(searchUrl, {
-      headers: { "User-Agent": "PlannoraTravelApp/1.0 (contact@plannora.co.in)" },
-      next: { revalidate: 86400 },
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const pages = data?.query?.pages || {};
-      const lowerQuery = cleanQuery.toLowerCase();
+  for (const candidate of searchCandidates) {
+    if (images.length >= count) break;
 
-      for (const k of Object.keys(pages)) {
-        const page = pages[k];
-        const src = page?.thumbnail?.source;
-        const title = page?.title || "";
-        const lowerTitle = title.toLowerCase();
-
-        // Skip non-photo formats and unrelated meta topics
-        if (
-          src &&
-          !src.endsWith(".svg") &&
-          !src.endsWith(".png") &&
-          !lowerTitle.includes("list of") &&
-          !lowerTitle.includes("disambiguation") &&
-          !lowerTitle.includes("demographics") &&
-          !lowerTitle.includes("geography of") &&
-          !lowerTitle.includes("annexation") &&
-          !lowerTitle.includes("fc") &&
-          !lowerTitle.includes("hilton") &&
-          !lowerTitle.includes("jackson")
-        ) {
+    // 1. Direct Wikipedia REST summary API for official lead country/city image
+    try {
+      const summaryUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(candidate)}`;
+      const summaryRes = await fetch(summaryUrl, {
+        headers: { "User-Agent": "PlannoraTravelApp/1.0 (contact@plannora.co.in)" },
+        next: { revalidate: 86400 },
+      });
+      if (summaryRes.ok) {
+        const summaryData = await summaryRes.json();
+        const src = summaryData?.thumbnail?.source || summaryData?.originalimage?.source;
+        if (src && !src.toLowerCase().endsWith(".svg")) {
           if (!images.some((existing) => existing.urls.regular === src)) {
             images.push({
-              id: `wiki_${k}`,
+              id: `wiki_summary_${summaryData.pageid || candidate}`,
               urls: { regular: src, small: src },
-              alt_description: `${title} - ${cleanQuery}`,
+              alt_description: summaryData.title || candidate,
             });
           }
         }
-        if (images.length >= count) break;
+      }
+    } catch (e) {
+      // Continue to search endpoint
+    }
+
+    if (images.length < count) {
+      try {
+        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(candidate + " country landmark landscape")}&gsrlimit=12&prop=pageimages&pithumbsize=1200&format=json`;
+        const res = await fetch(searchUrl, {
+          headers: { "User-Agent": "PlannoraTravelApp/1.0 (contact@plannora.co.in)" },
+          next: { revalidate: 86400 },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const pages = data?.query?.pages || {};
+
+          for (const k of Object.keys(pages)) {
+            const page = pages[k];
+            const src = page?.thumbnail?.source;
+            const title = page?.title || "";
+            const lowerTitle = title.toLowerCase();
+
+            if (
+              src &&
+              !src.toLowerCase().endsWith(".svg") &&
+              !lowerTitle.includes("list of") &&
+              !lowerTitle.includes("disambiguation") &&
+              !lowerTitle.includes("demographics") &&
+              !lowerTitle.includes("flag of") &&
+              !lowerTitle.includes("coat of arms") &&
+              !lowerTitle.includes("sign") &&
+              !lowerTitle.includes("poster")
+            ) {
+              if (!images.some((existing) => existing.urls.regular === src)) {
+                images.push({
+                  id: `wiki_${k}`,
+                  urls: { regular: src, small: src },
+                  alt_description: `${title} - ${candidate}`,
+                });
+              }
+            }
+            if (images.length >= count) break;
+          }
+        }
+      } catch (e) {
+        console.warn("Wikipedia search failed:", e);
       }
     }
-  } catch (e) {
-    console.warn("Wikipedia fetch failed:", e);
   }
 
   return images;
@@ -191,6 +282,17 @@ export async function GET(req: NextRequest) {
   // Check curated mapping first
   const curated = CURATED_DESTINATION_MAP[cleanKey];
 
+  const NEUTRAL_LANDSCAPE_POOL = [
+    "https://images.pexels.com/photos/15286/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/3225517/pexels-photo-3225517.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/147411/italy-mountains-dawn-daybreak-147411.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/248797/pexels-photo-248797.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/1001682/pexels-photo-1001682.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/994605/pexels-photo-994605.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/167699/pexels-photo-167699.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/1008155/pexels-photo-1008155.jpeg?auto=compress&cs=tinysrgb&w=800",
+  ];
+
   if (format === "json") {
     if (GALLERY_CACHE[cacheKey]) {
       return NextResponse.json({ success: true, query, images: GALLERY_CACHE[cacheKey] });
@@ -207,12 +309,15 @@ export async function GET(req: NextRequest) {
       images = [...images, ...wikiImages];
     }
 
-    // Default fallback to curated Delhi/Paris if all fail
     if (images.length < count) {
-      const fallbackPool = CURATED_DESTINATION_MAP.delhi;
       const remainingNeeded = count - images.length;
       for (let i = 0; i < remainingNeeded; i++) {
-        images.push(fallbackPool[i % fallbackPool.length]);
+        const hash = (cleanKey.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) + i) % NEUTRAL_LANDSCAPE_POOL.length;
+        images.push({
+          id: `fb_${i}`,
+          urls: { regular: NEUTRAL_LANDSCAPE_POOL[hash], small: NEUTRAL_LANDSCAPE_POOL[hash] },
+          alt_description: query,
+        });
       }
     }
 
@@ -242,7 +347,8 @@ export async function GET(req: NextRequest) {
   }
 
   if (!finalUrl) {
-    finalUrl = CURATED_DESTINATION_MAP.delhi[0].urls.regular;
+    const hash = cleanKey.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    finalUrl = NEUTRAL_LANDSCAPE_POOL[hash % NEUTRAL_LANDSCAPE_POOL.length];
   }
 
   SINGLE_CACHE[cleanKey] = finalUrl;

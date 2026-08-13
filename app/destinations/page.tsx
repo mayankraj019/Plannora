@@ -6,21 +6,16 @@ import { useState, useEffect } from "react";
 import { Globe, Search, ArrowLeft, MapPin, Loader2 } from "lucide-react";
 
 const IMAGE_POOL = [
-  "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1520986606214-8b456906c813?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=600&h=400&fit=crop&auto=format",
-  "https://images.unsplash.com/photo-1539768942893-daf53e448371?w=600&h=400&fit=crop&auto=format",
+  "/destinations/paris.jpg",
+  "/destinations/tokyo.jpg",
+  "/destinations/newyork.jpg",
+  "/destinations/rome.jpg",
+  "/destinations/bali.jpg",
+  "/destinations/dubai.jpg",
+  "/destinations/london.jpg",
+  "/destinations/sydney.jpg",
+  "/destinations/kyoto.jpg",
+  "/destinations/barcelona.jpg",
 ];
 
 interface CountryData {
@@ -234,11 +229,20 @@ export default function DestinationsPage() {
                   onClick={() => window.open(`https://www.google.com/travel/search?q=${encodeURIComponent(city.name)}`, "_blank")}
                 >
                    { }
-<img
+                  <img
                     src={city.img}
                     alt={city.name}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     loading="lazy"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      if (!target.dataset.failed) {
+                        target.dataset.failed = "true";
+                        const fallbackIdx = Math.floor(Math.random() * IMAGE_POOL.length);
+                        target.src = IMAGE_POOL[fallbackIdx];
+                      }
+                    }}
                   />
                   {/* Gradient */}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#050A18] via-[#050A18]/20 to-transparent" />

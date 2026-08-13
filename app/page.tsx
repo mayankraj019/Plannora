@@ -34,16 +34,16 @@ const STATS = [
 ];
 
 const CITY_CARDS = [
-  { name: "Paris", country: "France", img: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&h=260&fit=crop&auto=format" },
-  { name: "Tokyo", country: "Japan", img: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=400&h=260&fit=crop&auto=format" },
-  { name: "New York", country: "USA", img: "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=400&h=260&fit=crop&auto=format" },
-  { name: "Rome", country: "Italy", img: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=400&h=260&fit=crop&auto=format" },
-  { name: "Bali", country: "Indonesia", img: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=400&h=260&fit=crop&auto=format" },
-  { name: "Dubai", country: "UAE", img: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&h=260&fit=crop&auto=format" },
-  { name: "London", country: "UK", img: "https://images.unsplash.com/photo-1520986606214-8b456906c813?w=400&h=260&fit=crop&auto=format" },
-  { name: "Sydney", country: "Australia", img: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=400&h=260&fit=crop&auto=format" },
-  { name: "Kyoto", country: "Japan", img: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=400&h=260&fit=crop&auto=format" },
-  { name: "Barcelona", country: "Spain", img: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=400&h=260&fit=crop&auto=format" },
+  { name: "Paris", country: "France", img: "/destinations/paris.jpg" },
+  { name: "Tokyo", country: "Japan", img: "/destinations/tokyo.jpg" },
+  { name: "New York", country: "USA", img: "/destinations/newyork.jpg" },
+  { name: "Rome", country: "Italy", img: "/destinations/rome.jpg" },
+  { name: "Bali", country: "Indonesia", img: "/destinations/bali.jpg" },
+  { name: "Dubai", country: "UAE", img: "/destinations/dubai.jpg" },
+  { name: "London", country: "UK", img: "/destinations/london.jpg" },
+  { name: "Sydney", country: "Australia", img: "/destinations/sydney.jpg" },
+  { name: "Kyoto", country: "Japan", img: "/destinations/kyoto.jpg" },
+  { name: "Barcelona", country: "Spain", img: "/destinations/barcelona.jpg" },
 ];
 
 const FEATURES = [
@@ -175,6 +175,7 @@ export default function LandingPage() {
   const [userLocation, setUserLocation] = useState<UserLocation>({ city: "Your Location", country: "", loading: true });
   const [glitch, setGlitch] = useState(false);
   const [timeStr, setTimeStr] = useState("");
+  const [brokenCityImgs, setBrokenCityImgs] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setTimeStr(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
@@ -531,10 +532,16 @@ export default function LandingPage() {
             >
               { }
               <img
-                src={city.img}
+                src={brokenCityImgs[city.name] ? `/api/images?query=${encodeURIComponent(city.name)}` : city.img}
                 alt={city.name}
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 loading="lazy"
+                onError={() => {
+                  if (!brokenCityImgs[city.name]) {
+                    setBrokenCityImgs(prev => ({ ...prev, [city.name]: true }));
+                  }
+                }}
               />
               {/* Gradient overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-[#050A18] via-[#050A18]/30 to-transparent" />
