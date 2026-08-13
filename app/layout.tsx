@@ -6,7 +6,7 @@ import { ToastContainer } from "@/components/ui/Toast";
 import { ClerkProvider } from "@clerk/nextjs";
 
 export const metadata: Metadata = {
-  title: "Plannora - AI Travel Planner",
+  title: "Plannora",
   description: "Plan your perfect trip in seconds with AI.",
   manifest: "/manifest.json",
   icons: {
