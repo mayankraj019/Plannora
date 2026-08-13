@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plane, X, Send, Sparkles, User, Mic, MicOff, Volume2 } from "lucide-react";
+import { Bot, X, Send, Sparkles, User, Mic, MicOff, Volume2 } from "lucide-react";
 import { usePlannerStore } from "@/store/plannerStore";
 
 interface Message {
@@ -179,7 +179,7 @@ export default function NoraChat() {
             <div className="flex items-center justify-between px-4 py-4 border-b border-cyan-400/20 bg-gradient-to-r from-midnight to-[#0a1229]">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-violet-500 flex items-center justify-center relative">
-                  <span className="text-lg select-none leading-none">✈️</span>
+                  <Bot className="w-5 h-5 text-white" />
                   <span className="absolute bottom-0 right-0 w-2 h-2 bg-green-400 rounded-full border border-midnight"></span>
                 </div>
                 <div>
@@ -205,7 +205,7 @@ export default function NoraChat() {
                   className={`flex gap-3 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}
                 >
                   <div className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center ${msg.role === "user" ? "bg-amber/20 text-amber" : "bg-cyan-400/20 text-cyan-400"}`}>
-                    {msg.role === "user" ? <User className="w-4 h-4" /> : <span className="text-sm select-none leading-none">✈️</span>}
+                    {msg.role === "user" ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                   </div>
                   <div className={`relative group max-w-[75%] p-3 rounded-2xl text-sm leading-relaxed ${
                     msg.role === "user" 
@@ -229,7 +229,7 @@ export default function NoraChat() {
               {isLoading && (
                 <div className="flex gap-3 flex-row">
                   <div className="flex-shrink-0 w-7 h-7 rounded-full bg-cyan-400/20 text-cyan-400 flex items-center justify-center">
-                    <span className="text-sm select-none leading-none">✈️</span>
+                    <Bot className="w-4 h-4" />
                   </div>
                   <div className="bg-ivory/5 border border-ivory/5 p-3 rounded-2xl rounded-tl-sm flex items-center gap-1">
                     <span className="w-1.5 h-1.5 bg-cyan-400/50 rounded-full animate-bounce"></span>
@@ -292,8 +292,15 @@ export default function NoraChat() {
               <X className="w-6 h-6 text-white" />
             </motion.div>
           ) : (
-            <motion.div key="bot" initial={{ opacity: 0, rotate: 90 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: -90 }} className="relative flex items-center justify-center">
-              <span className="text-2xl select-none leading-none drop-shadow-[0_2px_8px_rgba(0,245,255,0.6)]">✈️</span>
+            <motion.div key="bot" initial={{ opacity: 0, rotate: 90 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: -90 }} className="relative">
+              <Bot className="w-7 h-7 text-white" />
+              <motion.div 
+                animate={{ rotate: 360 }} 
+                transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+                className="absolute -top-1 -right-1"
+              >
+                <Sparkles className="w-3 h-3 text-amber" />
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
