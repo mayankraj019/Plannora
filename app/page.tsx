@@ -175,6 +175,7 @@ export default function LandingPage() {
   const [userLocation, setUserLocation] = useState<UserLocation>({ city: "Your Location", country: "", loading: true });
   const [glitch, setGlitch] = useState(false);
   const [timeStr, setTimeStr] = useState("");
+  const [brokenCityImgs, setBrokenCityImgs] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setTimeStr(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
@@ -529,10 +530,16 @@ export default function LandingPage() {
             >
               { }
               <img
-                src={city.img}
+                src={brokenCityImgs[city.name] ? `/api/images?query=${encodeURIComponent(city.name)}` : city.img}
                 alt={city.name}
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 loading="lazy"
+                onError={() => {
+                  if (!brokenCityImgs[city.name]) {
+                    setBrokenCityImgs(prev => ({ ...prev, [city.name]: true }));
+                  }
+                }}
               />
               {/* Gradient overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-[#050A18] via-[#050A18]/30 to-transparent" />

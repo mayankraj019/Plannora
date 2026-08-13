@@ -94,6 +94,18 @@ const CURATED_DESTINATION_MAP: Record<string, PhotoItem[]> = {
     { id: "ldn_1", urls: { regular: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200&q=80", small: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&q=80" }, alt_description: "Big Ben & Thames London" },
     { id: "ldn_2", urls: { regular: "https://images.unsplash.com/photo-1520986606214-8b456906c813?w=1200&q=80", small: "https://images.unsplash.com/photo-1520986606214-8b456906c813?w=600&q=80" }, alt_description: "Tower Bridge London" },
     { id: "ldn_3", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/London_Eye_-_tunliweb.no.JPG/1280px-London_Eye_-_tunliweb.no.JPG", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/London_Eye_-_tunliweb.no.JPG/1280px-London_Eye_-_tunliweb.no.JPG" }, alt_description: "London Eye" },
+  ],
+  rome: [
+    { id: "rom_1", urls: { regular: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=1200&q=80", small: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&q=80" }, alt_description: "Colosseum, Rome" },
+    { id: "rom_2", urls: { regular: "https://images.unsplash.com/photo-1531572753322-ad063cecc140?w=1200&q=80", small: "https://images.unsplash.com/photo-1531572753322-ad063cecc140?w=600&q=80" }, alt_description: "St. Peter's Basilica, Rome" },
+  ],
+  sydney: [
+    { id: "syd_1", urls: { regular: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=1200&q=80", small: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=600&q=80" }, alt_description: "Sydney Opera House" },
+    { id: "syd_2", urls: { regular: "https://images.unsplash.com/photo-1523428096881-5bd79d04300f?w=1200&q=80", small: "https://images.unsplash.com/photo-1523428096881-5bd79d04300f?w=600&q=80" }, alt_description: "Sydney Harbour Bridge" },
+  ],
+  barcelona: [
+    { id: "bcn_1", urls: { regular: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=1200&q=80", small: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&q=80" }, alt_description: "Sagrada Familia, Barcelona" },
+    { id: "bcn_2", urls: { regular: "https://images.unsplash.com/photo-1583422409516-2895a77efded?w=1200&q=80", small: "https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&q=80" }, alt_description: "Park Güell, Barcelona" },
   ]
 };
 
