@@ -111,7 +111,7 @@ export default function DestinationsPage() {
       </div>
 
       {/* Nav */}
-      <nav className="fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center gap-4 plannora-glass border-b border-white/5 backdrop-blur-xl bg-[#050A18]/90 shadow-lg">
+      <nav className="absolute md:fixed [@media(display-mode:standalone)]:!absolute top-0 left-0 right-0 z-50 px-6 py-4 flex items-center gap-4 plannora-glass border-b border-white/5 backdrop-blur-xl bg-[#050A18]/90 shadow-lg">
         <Link href="/">
           <motion.button
             whileHover={{ scale: 1.05 }}
