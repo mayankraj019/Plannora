@@ -281,7 +281,7 @@ export default function LandingPage() {
         initial={{ opacity: 0, y: -24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: "easeOut" }}
-        className="absolute md:fixed [@media(display-mode:standalone)]:!absolute top-0 left-0 right-0 z-50 px-4 md:px-8 py-4 md:py-5 flex justify-between items-center plannora-glass border-b border-cyan-500/10 backdrop-blur-xl bg-[#050A18]/90 shadow-lg"
+        className="fixed top-0 left-0 right-0 z-50 px-4 md:px-8 py-4 md:py-5 flex justify-between items-center plannora-glass border-b border-cyan-500/10 backdrop-blur-xl bg-[#050A18]/90 shadow-lg"
       >
         {/* Logo */}
         <Link href="/">
