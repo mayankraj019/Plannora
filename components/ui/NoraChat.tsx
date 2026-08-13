@@ -205,7 +205,7 @@ export default function NoraChat() {
                   className={`flex gap-3 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}
                 >
                   <div className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center ${msg.role === "user" ? "bg-amber/20 text-amber" : "bg-cyan-400/20 text-cyan-400"}`}>
-                    {msg.role === "user" ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+                    {msg.role === "user" ? <User className="w-4 h-4" /> : <Plane className="w-4 h-4 -rotate-45" />}
                   </div>
                   <div className={`relative group max-w-[75%] p-3 rounded-2xl text-sm leading-relaxed ${
                     msg.role === "user" 
@@ -229,7 +229,7 @@ export default function NoraChat() {
               {isLoading && (
                 <div className="flex gap-3 flex-row">
                   <div className="flex-shrink-0 w-7 h-7 rounded-full bg-cyan-400/20 text-cyan-400 flex items-center justify-center">
-                    <Bot className="w-4 h-4" />
+                    <Plane className="w-4 h-4 -rotate-45" />
                   </div>
                   <div className="bg-ivory/5 border border-ivory/5 p-3 rounded-2xl rounded-tl-sm flex items-center gap-1">
                     <span className="w-1.5 h-1.5 bg-cyan-400/50 rounded-full animate-bounce"></span>
