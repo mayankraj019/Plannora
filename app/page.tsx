@@ -276,63 +276,65 @@ export default function LandingPage() {
       </div>
 
       {/* ══════════ NAVBAR ══════════ */}
-      <motion.nav
-        initial={{ opacity: 0, y: -24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
-        className="absolute top-0 left-0 right-0 z-50 px-4 md:px-8 py-4 md:py-5 flex justify-between items-center plannora-glass border-b border-cyan-500/10"
-      >
-        {/* Logo */}
-        <Link href="/">
-          <motion.div className="flex items-center gap-3" whileHover={{ scale: 1.04 }} transition={{ type: "spring", stiffness: 400 }}>
-            <div className="relative">
-              <div className="w-10 h-10 rounded-xl overflow-hidden bg-white/5 border border-cyan-500/20 p-1">
-                { }
-                <img src="/plannora-logo.png" alt="Plannora Logo" className="w-full h-full object-contain" />
+      <header className="plannora-header">
+        <motion.nav
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+          className="w-full px-4 md:px-8 py-4 md:py-5 flex justify-between items-center plannora-glass border-b border-cyan-500/10"
+        >
+          {/* Logo */}
+          <Link href="/">
+            <motion.div className="flex items-center gap-3" whileHover={{ scale: 1.04 }} transition={{ type: "spring", stiffness: 400 }}>
+              <div className="relative">
+                <div className="w-10 h-10 rounded-xl overflow-hidden bg-white/5 border border-cyan-500/20 p-1">
+                  { }
+                  <img src="/plannora-logo.png" alt="Plannora Logo" className="w-full h-full object-contain" />
+                </div>
+                <div className="absolute inset-0 rounded-xl" style={{ boxShadow: "0 0 12px rgba(0,245,255,0.3)", animation: "pulseRing 2s ease-out infinite" }} />
               </div>
-              <div className="absolute inset-0 rounded-xl" style={{ boxShadow: "0 0 12px rgba(0,245,255,0.3)", animation: "pulseRing 2s ease-out infinite" }} />
-            </div>
-            <span className="font-display font-bold text-lg md:text-xl tracking-tight text-white">
-              Plan<span style={{ color: "#00F5FF" }} className="neon-text">nora</span>
-            </span>
-          </motion.div>
-        </Link>
+              <span className="font-display font-bold text-lg md:text-xl tracking-tight text-white">
+                Plan<span style={{ color: "#00F5FF" }} className="neon-text">nora</span>
+              </span>
+            </motion.div>
+          </Link>
 
-        {/* Nav links */}
-        <div className="flex gap-2 md:gap-4 items-center">
-          {user ? (
-            <>
-              <span className="text-ivory/40 text-sm hidden md:inline font-mono">{user.email}</span>
-              <Button variant="ghost" className="text-ivory/70 hover:text-white" onClick={handleSignOut}>Sign Out</Button>
-              <Link href="/plan">
-                <Button variant="primary" className="relative overflow-hidden">
-                  <span className="hidden sm:inline">Plan a Trip</span>
-                  <span className="sm:hidden">Plan</span>
-                  <Navigation className="w-3 h-3 md:w-4 md:h-4 ml-1" />
-                </Button>
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link href="/auth/login">
-                <Button variant="ghost" className="text-ivory/70 hover:text-white text-sm">Log in</Button>
-              </Link>
-              <Link href="/plan">
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="px-3 md:px-5 py-2 md:py-2.5 rounded-lg text-xs md:text-sm font-semibold text-[#050A18] relative overflow-hidden"
-                  style={{ background: "linear-gradient(135deg, #00F5D4, #00F5FF)" }}
-                >
-                  <span className="hidden sm:inline">Get Started</span>
-                  <span className="sm:hidden">Start</span>
-                  <ArrowRight className="inline w-3 h-3 md:w-4 md:h-4 ml-1" />
-                </motion.button>
-              </Link>
-            </>
-          )}
-        </div>
-      </motion.nav>
+          {/* Nav links */}
+          <div className="flex gap-2 md:gap-4 items-center">
+            {user ? (
+              <>
+                <span className="text-ivory/40 text-sm hidden md:inline font-mono">{user.email}</span>
+                <Button variant="ghost" className="text-ivory/70 hover:text-white" onClick={handleSignOut}>Sign Out</Button>
+                <Link href="/plan">
+                  <Button variant="primary" className="relative overflow-hidden">
+                    <span className="hidden sm:inline">Plan a Trip</span>
+                    <span className="sm:hidden">Plan</span>
+                    <Navigation className="w-3 h-3 md:w-4 md:h-4 ml-1" />
+                  </Button>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/auth/login">
+                  <Button variant="ghost" className="text-ivory/70 hover:text-white text-sm">Log in</Button>
+                </Link>
+                <Link href="/plan">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="px-3 md:px-5 py-2 md:py-2.5 rounded-lg text-xs md:text-sm font-semibold text-[#050A18] relative overflow-hidden"
+                    style={{ background: "linear-gradient(135deg, #00F5D4, #00F5FF)" }}
+                  >
+                    <span className="hidden sm:inline">Get Started</span>
+                    <span className="sm:hidden">Start</span>
+                    <ArrowRight className="inline w-3 h-3 md:w-4 md:h-4 ml-1" />
+                  </motion.button>
+                </Link>
+              </>
+            )}
+          </div>
+        </motion.nav>
+      </header>
 
       {/* ══════════ HERO: text left, map right ══════════ */}
       <main className="relative z-10 pt-28 md:pt-36 pb-12 px-4 md:px-6 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-14 items-center">

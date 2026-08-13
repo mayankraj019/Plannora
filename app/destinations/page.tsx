@@ -109,7 +109,8 @@ export default function DestinationsPage() {
       </div>
 
       {/* Nav */}
-      <nav className="sticky top-0 z-50 px-6 py-4 flex items-center gap-4 plannora-glass border-b border-white/5">
+      <header className="plannora-header">
+        <nav className="w-full px-6 py-4 flex items-center gap-4 plannora-glass border-b border-white/5">
         <Link href="/">
           <motion.button
             whileHover={{ scale: 1.05 }}
@@ -138,6 +139,7 @@ export default function DestinationsPage() {
           </motion.button>
         </Link>
       </nav>
+    </header>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-10">
         {/* Header */}
