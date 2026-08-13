@@ -111,7 +111,7 @@ export default function DestinationsPage() {
       </div>
 
       {/* Nav */}
-      <nav className="fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center gap-4 plannora-glass border-b border-white/5 backdrop-blur-xl bg-[#050A18]/90 shadow-lg">
+      <nav className="sticky top-0 z-50 px-6 py-4 flex items-center gap-4 plannora-glass border-b border-white/5">
         <Link href="/">
           <motion.button
             whileHover={{ scale: 1.05 }}
@@ -141,7 +141,7 @@ export default function DestinationsPage() {
         </Link>
       </nav>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-24 pb-10">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 py-10">
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mb-10">
           <p className="text-xs font-mono uppercase tracking-widest mb-2" style={{ color: "rgba(0,245,255,0.4)" }}>
