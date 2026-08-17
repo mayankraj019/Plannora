@@ -299,12 +299,15 @@ export async function GET(req: NextRequest) {
   ];
 
   if (format === "json") {
-    if (GALLERY_CACHE[cacheKey]) {
-      return NextResponse.json({ success: true, query, images: GALLERY_CACHE[cacheKey] });
+    // 1. Curated photos take absolute priority
+    if (curated && curated.length > 0) {
+      const result = curated.slice(0, count);
+      GALLERY_CACHE[cacheKey] = result;
+      return NextResponse.json({ success: true, query, images: result });
     }
 
-    if (curated && curated.length > 0) {
-      GALLERY_CACHE[cacheKey] = curated.slice(0, count);
+    // 2. Check dynamic in-memory gallery cache
+    if (GALLERY_CACHE[cacheKey]) {
       return NextResponse.json({ success: true, query, images: GALLERY_CACHE[cacheKey] });
     }
 
@@ -331,17 +334,22 @@ export async function GET(req: NextRequest) {
   }
 
   // Single Image Redirect mode (used by img src="/api/images?query=...")
+  // 1. Curated photos take absolute priority
+  if (curated && curated.length > 0 && curated[0]?.urls?.regular) {
+    SINGLE_CACHE[cleanKey] = curated[0].urls.regular;
+    return NextResponse.redirect(curated[0].urls.regular);
+  }
+
+  // 2. Check dynamic single cache
   if (SINGLE_CACHE[cleanKey]) {
     return NextResponse.redirect(SINGLE_CACHE[cleanKey]);
   }
 
-  let finalUrl = curated?.[0]?.urls?.regular;
+  let finalUrl = "";
 
-  if (!finalUrl) {
-    const unsplashRes = await fetchFromUnsplash(query, 1);
-    if (unsplashRes.length > 0) {
-      finalUrl = unsplashRes[0].urls.regular;
-    }
+  const unsplashRes = await fetchFromUnsplash(query, 1);
+  if (unsplashRes.length > 0) {
+    finalUrl = unsplashRes[0].urls.regular;
   }
 
   if (!finalUrl) {

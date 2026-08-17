@@ -31,7 +31,7 @@ export default function DestinationGallery({ destination }: { destination: strin
       setIsLoading(true);
       try {
         const destName = destination ? destination.split(',')[0].trim() : "Travel";
-        const response = await fetch(`/api/images?query=${encodeURIComponent(destName)}&format=json&count=3`);
+        const response = await fetch(`/api/images?query=${encodeURIComponent(destName)}&format=json&count=3`, { cache: "no-store" });
         const data = await response.json();
         if (!isCancelled && data.success && Array.isArray(data.images) && data.images.length > 0) {
           setImages(data.images);
