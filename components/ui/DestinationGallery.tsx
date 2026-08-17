@@ -23,7 +23,7 @@ export default function DestinationGallery({ destination }: { destination: strin
   const [images, setImages] = useState<GalleryPhoto[]>([]);
   const [selectedImage, setSelectedImage] = useState<GalleryPhoto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [failedIndices, setFailedIndices] = useState<Record<number, boolean>>({});
+  const [failedCounts, setFailedCounts] = useState<Record<number, number>>({});
 
   useEffect(() => {
     let isCancelled = false;
@@ -48,15 +48,45 @@ export default function DestinationGallery({ destination }: { destination: strin
   }, [destination]);
 
   const handleImageError = (idx: number) => {
-    setFailedIndices(prev => ({ ...prev, [idx]: true }));
+    setFailedCounts(prev => ({ ...prev, [idx]: (prev[idx] || 0) + 1 }));
+  };
+
+  const getImageSrc = (idx: number): string | null => {
+    const attempts = failedCounts[idx] || 0;
+    const img = images[idx];
+
+    if (attempts === 0 && img?.urls) {
+      return img.urls.regular || img.urls.small;
+    }
+    if (attempts === 1) {
+      return FALLBACK_POOLS[idx % FALLBACK_POOLS.length];
+    }
+    if (attempts === 2) {
+      return FALLBACK_POOLS[(idx + 1) % FALLBACK_POOLS.length];
+    }
+    return null; // Remote image failed all attempts, show stylized placeholder card
   };
 
   const renderImage = (idx: number) => {
     const img = images[idx];
     const span = idx === 0 ? "col-span-2 row-span-2" : "col-span-1 row-span-1";
-    const src = (failedIndices[idx] || !img)
-      ? FALLBACK_POOLS[idx % FALLBACK_POOLS.length]
-      : img.urls.regular || img.urls.small;
+    const src = getImageSrc(idx);
+
+    if (!src) {
+      return (
+        <div
+          key={idx}
+          className={`relative overflow-hidden ${span} bg-gradient-to-br from-midnight via-[#10192D] to-midnight/80 border border-amber/10 flex flex-col items-center justify-center p-4 text-center`}
+        >
+          <div className="w-10 h-10 rounded-full bg-amber/10 flex items-center justify-center mb-2 text-amber shadow-lg">
+            <Maximize2 className="w-5 h-5 opacity-70" />
+          </div>
+          <span className="text-xs font-display font-semibold text-ivory/80 capitalize truncate max-w-full">
+            {img?.alt_description || destination || "Destination"}
+          </span>
+        </div>
+      );
+    }
 
     return (
       <motion.div
@@ -74,6 +104,7 @@ export default function DestinationGallery({ destination }: { destination: strin
           transition={{ duration: 0.4 }}
           src={src}
           alt={img?.alt_description || destination}
+          referrerPolicy="no-referrer"
           onError={() => handleImageError(idx)}
           className="w-full h-full object-cover"
         />
@@ -114,6 +145,7 @@ export default function DestinationGallery({ destination }: { destination: strin
               <img
                 src={selectedImage.urls.regular}
                 alt={selectedImage.alt_description}
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-contain"
               />
               <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent">

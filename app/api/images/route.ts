@@ -14,26 +14,27 @@ const SINGLE_CACHE: Record<string, string> = {};
 const GALLERY_CACHE: Record<string, PhotoItem[]> = {};
 
 // Curated high-resolution destination photo dictionary for top travel locations
+// Curated high-resolution destination photo dictionary for top travel locations
 const CURATED_DESTINATION_MAP: Record<string, PhotoItem[]> = {
   delhi: [
     { id: "del_1", urls: { regular: "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1200&q=80", small: "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=600&q=80" }, alt_description: "India Gate, New Delhi" },
-    { id: "del_2", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Forecourt%2C_Rashtrapati_Bhavan_-_1.jpg/1280px-Forecourt%2C_Rashtrapati_Bhavan_-_1.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Forecourt%2C_Rashtrapati_Bhavan_-_1.jpg/1280px-Forecourt%2C_Rashtrapati_Bhavan_-_1.jpg" }, alt_description: "Rashtrapati Bhavan, New Delhi" },
-    { id: "del_3", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/c/c2/New_Delhi_Temple.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/c/c2/New_Delhi_Temple.jpg" }, alt_description: "Akshardham Temple, New Delhi" },
+    { id: "del_2", urls: { regular: "https://images.unsplash.com/photo-1592639296346-560c37a0f711?w=1200&q=80", small: "https://images.unsplash.com/photo-1592639296346-560c37a0f711?w=600&q=80" }, alt_description: "Humayun Tomb, Delhi" },
+    { id: "del_3", urls: { regular: "https://images.unsplash.com/photo-1571536802807-30451e3955d8?w=1200&q=80", small: "https://images.unsplash.com/photo-1571536802807-30451e3955d8?w=600&q=80" }, alt_description: "Qutub Minar, Delhi" },
   ],
   "new delhi": [
     { id: "del_1", urls: { regular: "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1200&q=80", small: "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=600&q=80" }, alt_description: "India Gate, New Delhi" },
-    { id: "del_2", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Forecourt%2C_Rashtrapati_Bhavan_-_1.jpg/1280px-Forecourt%2C_Rashtrapati_Bhavan_-_1.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Forecourt%2C_Rashtrapati_Bhavan_-_1.jpg/1280px-Forecourt%2C_Rashtrapati_Bhavan_-_1.jpg" }, alt_description: "Rashtrapati Bhavan, New Delhi" },
-    { id: "del_3", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/c/c2/New_Delhi_Temple.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/c/c2/New_Delhi_Temple.jpg" }, alt_description: "Akshardham Temple, New Delhi" },
+    { id: "del_2", urls: { regular: "https://images.unsplash.com/photo-1592639296346-560c37a0f711?w=1200&q=80", small: "https://images.unsplash.com/photo-1592639296346-560c37a0f711?w=600&q=80" }, alt_description: "Humayun Tomb, Delhi" },
+    { id: "del_3", urls: { regular: "https://images.unsplash.com/photo-1571536802807-30451e3955d8?w=1200&q=80", small: "https://images.unsplash.com/photo-1571536802807-30451e3955d8?w=600&q=80" }, alt_description: "Qutub Minar, Delhi" },
   ],
   goa: [
     { id: "goa_1", urls: { regular: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=1200&q=80", small: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=600&q=80" }, alt_description: "Goa Tropical Beach" },
-    { id: "goa_2", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/BeachFun.jpg/1280px-BeachFun.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/BeachFun.jpg/1280px-BeachFun.jpg" }, alt_description: "Goa Coastline" },
+    { id: "goa_2", urls: { regular: "https://images.unsplash.com/photo-1587922546307-776227941871?w=1200&q=80", small: "https://images.unsplash.com/photo-1587922546307-776227941871?w=600&q=80" }, alt_description: "Goa Coastline" },
     { id: "goa_3", urls: { regular: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1200&q=80", small: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&q=80" }, alt_description: "Goa Palms and Sunset" },
   ],
   shimla: [
-    { id: "shm_1", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Landscape_of_Shimla_%2C_Himachal_Pradesh.jpg/1280px-Landscape_of_Shimla_%2C_Himachal_Pradesh.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Landscape_of_Shimla_%2C_Himachal_Pradesh.jpg/1280px-Landscape_of_Shimla_%2C_Himachal_Pradesh.jpg" }, alt_description: "Landscape of Shimla" },
-    { id: "shm_2", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/The_Ridge_Shimla_5.jpg/1280px-The_Ridge_Shimla_5.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/The_Ridge_Shimla_5.jpg/1280px-The_Ridge_Shimla_5.jpg" }, alt_description: "The Ridge, Shimla" },
-    { id: "shm_3", urls: { regular: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=1200&q=80", small: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=600&q=80" }, alt_description: "Shimla Himalayan Hills" },
+    { id: "shm_1", urls: { regular: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=1200&q=80", small: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=600&q=80" }, alt_description: "Landscape of Shimla" },
+    { id: "shm_2", urls: { regular: "https://images.unsplash.com/photo-1597074866923-dc0589150358?w=1200&q=80", small: "https://images.unsplash.com/photo-1597074866923-dc0589150358?w=600&q=80" }, alt_description: "The Ridge, Shimla" },
+    { id: "shm_3", urls: { regular: "https://images.unsplash.com/photo-1562670652-e5947bddb335?w=1200&q=80", small: "https://images.unsplash.com/photo-1562670652-e5947bddb335?w=600&q=80" }, alt_description: "Shimla Himalayan Hills" },
   ],
   mumbai: [
     { id: "mum_1", urls: { regular: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=1200&q=80", small: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=600&q=80" }, alt_description: "Gateway of India, Mumbai" },
@@ -47,13 +48,13 @@ const CURATED_DESTINATION_MAP: Record<string, PhotoItem[]> = {
   ],
   agra: [
     { id: "agr_1", urls: { regular: "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=1200&q=80", small: "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=600&q=80" }, alt_description: "Taj Mahal, Agra" },
-    { id: "agr_2", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/1280px-Taj_Mahal_%28Edited%29.jpeg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/1280px-Taj_Mahal_%28Edited%29.jpeg" }, alt_description: "Taj Mahal" },
-    { id: "agr_3", urls: { regular: "https://images.unsplash.com/photo-1548013146-72479768bada?w=1200&q=80", small: "https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80" }, alt_description: "Agra Fort" },
+    { id: "agr_2", urls: { regular: "https://images.unsplash.com/photo-1548013146-72479768bada?w=1200&q=80", small: "https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80" }, alt_description: "Taj Mahal View" },
+    { id: "agr_3", urls: { regular: "https://images.unsplash.com/photo-1585135497273-1a86b09fe70e?w=1200&q=80", small: "https://images.unsplash.com/photo-1585135497273-1a86b09fe70e?w=600&q=80" }, alt_description: "Agra Fort" },
   ],
   "taj mahal": [
     { id: "agr_1", urls: { regular: "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=1200&q=80", small: "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=600&q=80" }, alt_description: "Taj Mahal, Agra" },
-    { id: "agr_2", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/1280px-Taj_Mahal_%28Edited%29.jpeg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/1280px-Taj_Mahal_%28Edited%29.jpeg" }, alt_description: "Taj Mahal" },
-    { id: "agr_3", urls: { regular: "https://images.unsplash.com/photo-1548013146-72479768bada?w=1200&q=80", small: "https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80" }, alt_description: "Agra Fort" },
+    { id: "agr_2", urls: { regular: "https://images.unsplash.com/photo-1548013146-72479768bada?w=1200&q=80", small: "https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80" }, alt_description: "Taj Mahal View" },
+    { id: "agr_3", urls: { regular: "https://images.unsplash.com/photo-1585135497273-1a86b09fe70e?w=1200&q=80", small: "https://images.unsplash.com/photo-1585135497273-1a86b09fe70e?w=600&q=80" }, alt_description: "Agra Fort" },
   ],
   dubai: [
     { id: "dxb_1", urls: { regular: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&q=80", small: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=80" }, alt_description: "Burj Khalifa, Dubai" },
@@ -61,24 +62,24 @@ const CURATED_DESTINATION_MAP: Record<string, PhotoItem[]> = {
     { id: "dxb_3", urls: { regular: "https://images.unsplash.com/photo-1526495124232-a04e1849168c?w=1200&q=80", small: "https://images.unsplash.com/photo-1526495124232-a04e1849168c?w=600&q=80" }, alt_description: "Palm Jumeirah, Dubai" },
   ],
   manali: [
-    { id: "mnl_1", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Manali_City.jpg/1280px-Manali_City.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Manali_City.jpg/1280px-Manali_City.jpg" }, alt_description: "Manali Town Valley" },
-    { id: "mnl_2", urls: { regular: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=1200&q=80", small: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=600&q=80" }, alt_description: "Snowy Manali Mountains" },
-    { id: "mnl_3", urls: { regular: "https://images.unsplash.com/photo-1605649487212-47bdab064df7?w=1200&q=80", small: "https://images.unsplash.com/photo-1605649487212-47bdab064df7?w=600&q=80" }, alt_description: "Solang Valley Manali" },
+    { id: "mnl_1", urls: { regular: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=1200&q=80", small: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=600&q=80" }, alt_description: "Manali Town Valley" },
+    { id: "mnl_2", urls: { regular: "https://images.unsplash.com/photo-1605649487212-47bdab064df7?w=1200&q=80", small: "https://images.unsplash.com/photo-1605649487212-47bdab064df7?w=600&q=80" }, alt_description: "Snowy Manali Mountains" },
+    { id: "mnl_3", urls: { regular: "https://images.unsplash.com/photo-1597074866923-dc0589150358?w=1200&q=80", small: "https://images.unsplash.com/photo-1597074866923-dc0589150358?w=600&q=80" }, alt_description: "Solang Valley Manali" },
   ],
   paris: [
     { id: "par_1", urls: { regular: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1200&q=80", small: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80" }, alt_description: "Eiffel Tower, Paris" },
     { id: "par_2", urls: { regular: "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1200&q=80", small: "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=600&q=80" }, alt_description: "Louvre Museum, Paris" },
-    { id: "par_3", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Le_sacre_coeur.jpg/1280px-Le_sacre_coeur.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Le_sacre_coeur.jpg/1280px-Le_sacre_coeur.jpg" }, alt_description: "Sacré-Cœur, Paris" },
+    { id: "par_3", urls: { regular: "https://images.unsplash.com/photo-1431274172761-fca41d930114?w=1200&q=80", small: "https://images.unsplash.com/photo-1431274172761-fca41d930114?w=600&q=80" }, alt_description: "Paris Streets" },
   ],
   tokyo: [
     { id: "tky_1", urls: { regular: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1200&q=80", small: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80" }, alt_description: "Tokyo Tower & Skyline" },
-    { id: "tky_2", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Kabukicho_red_gate_and_colorful_neon_street_signs_at_night%2C_Shinjuku%2C_Tokyo%2C_Japan.jpg/1280px-Kabukicho_red_gate_and_colorful_neon_street_signs_at_night%2C_Shinjuku%2C_Tokyo%2C_Japan.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Kabukicho_red_gate_and_colorful_neon_street_signs_at_night%2C_Shinjuku%2C_Tokyo%2C_Japan.jpg/1280px-Kabukicho_red_gate_and_colorful_neon_street_signs_at_night%2C_Shinjuku%2C_Tokyo%2C_Japan.jpg" }, alt_description: "Shinjuku Neon Lights" },
-    { id: "tky_3", urls: { regular: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=1200&q=80", small: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=600&q=80" }, alt_description: "Sensō-ji Temple Tokyo" },
+    { id: "tky_2", urls: { regular: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=1200&q=80", small: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=600&q=80" }, alt_description: "Shinjuku Neon Lights" },
+    { id: "tky_3", urls: { regular: "https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=1200&q=80", small: "https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=600&q=80" }, alt_description: "Sensō-ji Temple Tokyo" },
   ],
   kyoto: [
     { id: "kyt_1", urls: { regular: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1200&q=80", small: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&q=80" }, alt_description: "Pagoda & Gardens, Kyoto" },
-    { id: "kyt_2", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/c/c5/Kiyomizu_Dera_In_Autumn_%28245582905%29.jpeg", small: "https://upload.wikimedia.org/wikipedia/commons/c/c5/Kiyomizu_Dera_In_Autumn_%28245582905%29.jpeg" }, alt_description: "Kiyomizu-dera Kyoto" },
-    { id: "kyt_3", urls: { regular: "https://images.unsplash.com/photo-1492571350019-22de08371fd3?w=1200&q=80", small: "https://images.unsplash.com/photo-1492571350019-22de08371fd3?w=600&q=80" }, alt_description: "Fushimi Inari Torii Gates" },
+    { id: "kyt_2", urls: { regular: "https://images.unsplash.com/photo-1492571350019-22de08371fd3?w=1200&q=80", small: "https://images.unsplash.com/photo-1492571350019-22de08371fd3?w=600&q=80" }, alt_description: "Kiyomizu-dera Kyoto" },
+    { id: "kyt_3", urls: { regular: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=1200&q=80", small: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=600&q=80" }, alt_description: "Fushimi Inari Torii Gates" },
   ],
   bali: [
     { id: "bli_1", urls: { regular: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1200&q=80", small: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80" }, alt_description: "Pura Lempuyang Temple, Bali" },
@@ -88,21 +89,27 @@ const CURATED_DESTINATION_MAP: Record<string, PhotoItem[]> = {
   "new york": [
     { id: "nyc_1", urls: { regular: "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=1200&q=80", small: "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600&q=80" }, alt_description: "Manhattan & Brooklyn Bridge" },
     { id: "nyc_2", urls: { regular: "https://images.unsplash.com/photo-1534430480872-3498386e7856?w=1200&q=80", small: "https://images.unsplash.com/photo-1534430480872-3498386e7856?w=600&q=80" }, alt_description: "Times Square New York" },
-    { id: "nyc_3", urls: { regular: "https://images.unsplash.com/photo-1485871981521-5b1017944941?w=1200&q=80", small: "https://images.unsplash.com/photo-1485871981521-5b1017944941?w=600&q=80" }, alt_description: "Statue of Liberty New York" },
+    { id: "nyc_3", urls: { regular: "https://images.unsplash.com/photo-1518391846015-55a9cc003b25?w=1200&q=80", small: "https://images.unsplash.com/photo-1518391846015-55a9cc003b25?w=600&q=80" }, alt_description: "Statue of Liberty New York" },
   ],
   london: [
     { id: "ldn_1", urls: { regular: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200&q=80", small: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&q=80" }, alt_description: "Big Ben & Thames London" },
     { id: "ldn_2", urls: { regular: "https://images.unsplash.com/photo-1520986606214-8b456906c813?w=1200&q=80", small: "https://images.unsplash.com/photo-1520986606214-8b456906c813?w=600&q=80" }, alt_description: "Tower Bridge London" },
-    { id: "ldn_3", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/London_Eye_-_tunliweb.no.JPG/1280px-London_Eye_-_tunliweb.no.JPG", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/London_Eye_-_tunliweb.no.JPG/1280px-London_Eye_-_tunliweb.no.JPG" }, alt_description: "London Eye" },
+    { id: "ldn_3", urls: { regular: "https://images.unsplash.com/photo-1486299267070-83823f5448dd?w=1200&q=80", small: "https://images.unsplash.com/photo-1486299267070-83823f5448dd?w=600&q=80" }, alt_description: "London Eye" },
   ],
   rome: [
-    { id: "rom_1", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/800px-Colosseo_2020.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/800px-Colosseo_2020.jpg" }, alt_description: "Colosseum, Rome" },
+    { id: "rom_1", urls: { regular: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=1200&q=80", small: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&q=80" }, alt_description: "Colosseum, Rome" },
+    { id: "rom_2", urls: { regular: "https://images.unsplash.com/photo-1529260830199-42c24126f198?w=1200&q=80", small: "https://images.unsplash.com/photo-1529260830199-42c24126f198?w=600&q=80" }, alt_description: "Rome Trevi Fountain" },
+    { id: "rom_3", urls: { regular: "https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=1200&q=80", small: "https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=600&q=80" }, alt_description: "St Peter Square Rome" },
   ],
   sydney: [
-    { id: "syd_1", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Sydney_Opera_House_-_July_2006.jpg/800px-Sydney_Opera_House_-_July_2006.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Sydney_Opera_House_-_July_2006.jpg/800px-Sydney_Opera_House_-_July_2006.jpg" }, alt_description: "Sydney Opera House" },
+    { id: "syd_1", urls: { regular: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=1200&q=80", small: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=600&q=80" }, alt_description: "Sydney Opera House" },
+    { id: "syd_2", urls: { regular: "https://images.unsplash.com/photo-1549180030-48bf079fb38a?w=1200&q=80", small: "https://images.unsplash.com/photo-1549180030-48bf079fb38a?w=600&q=80" }, alt_description: "Sydney Harbour Bridge" },
+    { id: "syd_3", urls: { regular: "https://images.unsplash.com/photo-1528072164453-f4e8ef0d475a?w=1200&q=80", small: "https://images.unsplash.com/photo-1528072164453-f4e8ef0d475a?w=600&q=80" }, alt_description: "Sydney Skyline" },
   ],
   barcelona: [
-    { id: "bcn_1", urls: { regular: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Bas%C3%ADlica_de_la_Sagrada_Fam%C3%ADlia_2021.jpg/800px-Bas%C3%ADlica_de_la_Sagrada_Fam%C3%ADlia_2021.jpg", small: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Bas%C3%ADlica_de_la_Sagrada_Fam%C3%ADlia_2021.jpg/800px-Bas%C3%ADlica_de_la_Sagrada_Fam%C3%ADlia_2021.jpg" }, alt_description: "Sagrada Familia, Barcelona" },
+    { id: "bcn_1", urls: { regular: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=1200&q=80", small: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&q=80" }, alt_description: "Sagrada Familia, Barcelona" },
+    { id: "bcn_2", urls: { regular: "https://images.unsplash.com/photo-1583422409516-2895a77efded?w=1200&q=80", small: "https://images.unsplash.com/photo-1583422409516-2895a77efded?w=600&q=80" }, alt_description: "Park Guell Barcelona" },
+    { id: "bcn_3", urls: { regular: "https://images.unsplash.com/photo-1523531294919-4bcd7c65e216?w=1200&q=80", small: "https://images.unsplash.com/photo-1523531294919-4bcd7c65e216?w=600&q=80" }, alt_description: "Barcelona Architecture" },
   ]
 };
 
@@ -283,14 +290,12 @@ export async function GET(req: NextRequest) {
   const curated = CURATED_DESTINATION_MAP[cleanKey];
 
   const NEUTRAL_LANDSCAPE_POOL = [
-    "https://images.pexels.com/photos/15286/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=800",
-    "https://images.pexels.com/photos/3225517/pexels-photo-3225517.jpeg?auto=compress&cs=tinysrgb&w=800",
-    "https://images.pexels.com/photos/147411/italy-mountains-dawn-daybreak-147411.jpeg?auto=compress&cs=tinysrgb&w=800",
-    "https://images.pexels.com/photos/248797/pexels-photo-248797.jpeg?auto=compress&cs=tinysrgb&w=800",
-    "https://images.pexels.com/photos/1001682/pexels-photo-1001682.jpeg?auto=compress&cs=tinysrgb&w=800",
-    "https://images.pexels.com/photos/994605/pexels-photo-994605.jpeg?auto=compress&cs=tinysrgb&w=800",
-    "https://images.pexels.com/photos/167699/pexels-photo-167699.jpeg?auto=compress&cs=tinysrgb&w=800",
-    "https://images.pexels.com/photos/1008155/pexels-photo-1008155.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200&q=80",
+    "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1200&q=80",
+    "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1200&q=80",
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
+    "https://images.unsplash.com/photo-1519046904884-53103b34b206?w=1200&q=80",
+    "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&q=80",
   ];
 
   if (format === "json") {
