@@ -276,17 +276,103 @@ async function fetchFromWikipedia(query: string, count: number = 3): Promise<Pho
   return images;
 }
 
+function generateDestinationSvg(destinationName: string, index: number = 0): string {
+  const cleanName = destinationName ? destinationName.split(",")[0].trim() : "Destination";
+
+  const THEMES = [
+    { bg1: "#0F172A", bg2: "#1E293B", accent1: "#FF7E5F", accent2: "#FEB47B" },
+    { bg1: "#0A0F1C", bg2: "#1E1B4B", accent1: "#00F5FF", accent2: "#7B2CBF" },
+    { bg1: "#111827", bg2: "#064E3B", accent1: "#10B981", accent2: "#3B82F6" },
+    { bg1: "#1F1924", bg2: "#4C1D95", accent1: "#F43F5E", accent2: "#FB923C" },
+  ];
+
+  const theme = THEMES[index % THEMES.length];
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+    <defs>
+      <linearGradient id="bg_${index}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${theme.bg1}"/>
+        <stop offset="100%" stop-color="${theme.bg2}"/>
+      </linearGradient>
+      <linearGradient id="accent_${index}" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="${theme.accent1}"/>
+        <stop offset="100%" stop-color="${theme.accent2}"/>
+      </linearGradient>
+      <radialGradient id="glow_${index}" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="${theme.accent1}" stop-opacity="0.25"/>
+        <stop offset="100%" stop-color="${theme.bg1}" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1200" height="800" fill="url(#bg_${index})"/>
+    <rect width="1200" height="800" fill="url(#glow_${index})"/>
+    
+    <circle cx="600" cy="360" r="240" fill="url(#accent_${index})" opacity="0.12"/>
+    <path d="M 0 550 Q 300 450 600 550 T 1200 550 L 1200 800 L 0 800 Z" fill="${theme.accent1}" opacity="0.08"/>
+    <path d="M 0 620 Q 400 520 800 620 T 1200 600 L 1200 800 L 0 800 Z" fill="${theme.accent2}" opacity="0.12"/>
+    
+    <g transform="translate(600, 330) scale(1.6)" opacity="0.9">
+      <circle cx="0" cy="0" r="32" fill="none" stroke="url(#accent_${index})" stroke-width="3"/>
+      <polygon points="0,-22 7,0 0,5 -7,0" fill="${theme.accent1}"/>
+      <polygon points="0,22 7,0 0,-5 -7,0" fill="${theme.accent2}" opacity="0.6"/>
+    </g>
+    
+    <text x="600" y="440" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-weight="800" font-size="54" fill="#FFFFFF" letter-spacing="3">
+      ${cleanName.toUpperCase()}
+    </text>
+    <text x="600" y="485" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-weight="600" font-size="18" fill="${theme.accent1}" letter-spacing="6" opacity="0.9">
+      EXPLORE DESTINATION
+    </text>
+  </svg>`;
+}
+
+async function proxyRemoteImage(url: string, fallbackName: string, index: number): Promise<NextResponse> {
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+      },
+    });
+
+    if (res.ok) {
+      const arrayBuffer = await res.arrayBuffer();
+      const contentType = res.headers.get("content-type") || "image/jpeg";
+      return new NextResponse(arrayBuffer, {
+        status: 200,
+        headers: {
+          "Content-Type": contentType,
+          "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+        },
+      });
+    }
+  } catch (e) {
+    console.warn("Failed to proxy remote image:", url, e);
+  }
+
+  // Fallback to crisp SVG vector card
+  const svg = generateDestinationSvg(fallbackName, index);
+  return new NextResponse(svg, {
+    status: 200,
+    headers: {
+      "Content-Type": "image/svg+xml",
+      "Cache-Control": "public, max-age=86400",
+    },
+  });
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const query = searchParams.get("query") || "Travel";
   const format = searchParams.get("format");
+  const isRaw = searchParams.get("raw") === "true";
+  const indexParam = parseInt(searchParams.get("index") || "0", 10);
+  const index = Math.max(indexParam, 0);
   const countParam = parseInt(searchParams.get("count") || "1", 10);
   const count = Math.min(Math.max(countParam, 1), 6);
 
   const cleanKey = query.toLowerCase().split(",")[0].trim();
   const cacheKey = `${cleanKey}_${count}`;
 
-  // Check curated mapping first
   const curated = CURATED_DESTINATION_MAP[cleanKey];
 
   const NEUTRAL_LANDSCAPE_POOL = [
@@ -298,72 +384,102 @@ export async function GET(req: NextRequest) {
     "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&q=80",
   ];
 
-  if (format === "json") {
-    // 1. Curated photos take absolute priority
-    if (curated && curated.length > 0) {
-      const result = curated.slice(0, count);
-      GALLERY_CACHE[cacheKey] = result;
-      return NextResponse.json({ success: true, query, images: result });
+  // Raw Image Byte Streaming Mode (Same-Origin Image Proxy)
+  if (isRaw || (!format && searchParams.has("index"))) {
+    let targetUrl = "";
+    if (curated && curated.length > index && curated[index]?.urls?.regular) {
+      targetUrl = curated[index].urls.regular;
     }
 
-    // 2. Check dynamic in-memory gallery cache
-    if (GALLERY_CACHE[cacheKey]) {
-      return NextResponse.json({ success: true, query, images: GALLERY_CACHE[cacheKey] });
-    }
-
-    let images = await fetchFromUnsplash(query, count);
-    if (images.length < count) {
-      const wikiImages = await fetchFromWikipedia(query, count - images.length);
-      images = [...images, ...wikiImages];
-    }
-
-    if (images.length < count) {
-      const remainingNeeded = count - images.length;
-      for (let i = 0; i < remainingNeeded; i++) {
-        const hash = (cleanKey.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) + i) % NEUTRAL_LANDSCAPE_POOL.length;
-        images.push({
-          id: `fb_${i}`,
-          urls: { regular: NEUTRAL_LANDSCAPE_POOL[hash], small: NEUTRAL_LANDSCAPE_POOL[hash] },
-          alt_description: query,
-        });
+    if (!targetUrl) {
+      const unsplashRes = await fetchFromUnsplash(query, index + 1);
+      if (unsplashRes.length > index) {
+        targetUrl = unsplashRes[index].urls.regular;
       }
     }
 
-    GALLERY_CACHE[cacheKey] = images;
-    return NextResponse.json({ success: true, query, images });
+    if (!targetUrl) {
+      const wikiRes = await fetchFromWikipedia(query, index + 1);
+      if (wikiRes.length > index) {
+        targetUrl = wikiRes[index].urls.regular;
+      }
+    }
+
+    if (!targetUrl) {
+      const hash = (cleanKey.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) + index) % NEUTRAL_LANDSCAPE_POOL.length;
+      targetUrl = NEUTRAL_LANDSCAPE_POOL[hash];
+    }
+
+    return proxyRemoteImage(targetUrl, query, index);
   }
 
-  // Single Image Redirect mode (used by img src="/api/images?query=...")
-  // 1. Curated photos take absolute priority
+  // JSON Mode returning same-origin proxied image URLs
+  if (format === "json") {
+    let rawItems: PhotoItem[] = [];
+
+    if (curated && curated.length > 0) {
+      rawItems = curated.slice(0, count);
+    } else if (GALLERY_CACHE[cacheKey]) {
+      rawItems = GALLERY_CACHE[cacheKey];
+    } else {
+      let images = await fetchFromUnsplash(query, count);
+      if (images.length < count) {
+        const wikiImages = await fetchFromWikipedia(query, count - images.length);
+        images = [...images, ...wikiImages];
+      }
+
+      if (images.length < count) {
+        const remainingNeeded = count - images.length;
+        for (let i = 0; i < remainingNeeded; i++) {
+          const hash = (cleanKey.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) + i) % NEUTRAL_LANDSCAPE_POOL.length;
+          images.push({
+            id: `fb_${i}`,
+            urls: { regular: NEUTRAL_LANDSCAPE_POOL[hash], small: NEUTRAL_LANDSCAPE_POOL[hash] },
+            alt_description: query,
+          });
+        }
+      }
+
+      GALLERY_CACHE[cacheKey] = images;
+      rawItems = images;
+    }
+
+    const proxiedImages = rawItems.map((item, idx) => ({
+      id: item.id || `img_${idx}`,
+      urls: {
+        regular: `/api/images?query=${encodeURIComponent(query)}&index=${idx}&raw=true`,
+        small: `/api/images?query=${encodeURIComponent(query)}&index=${idx}&raw=true`,
+      },
+      alt_description: item.alt_description || query,
+    }));
+
+    return NextResponse.json({ success: true, query, images: proxiedImages });
+  }
+
+  // Legacy single image redirect/proxy mode (used by `<img src="/api/images?query=..." />`)
+  let targetUrl = "";
   if (curated && curated.length > 0 && curated[0]?.urls?.regular) {
-    SINGLE_CACHE[cleanKey] = curated[0].urls.regular;
-    return NextResponse.redirect(curated[0].urls.regular);
+    targetUrl = curated[0].urls.regular;
   }
 
-  // 2. Check dynamic single cache
-  if (SINGLE_CACHE[cleanKey]) {
-    return NextResponse.redirect(SINGLE_CACHE[cleanKey]);
-  }
-
-  let finalUrl = "";
-
-  const unsplashRes = await fetchFromUnsplash(query, 1);
-  if (unsplashRes.length > 0) {
-    finalUrl = unsplashRes[0].urls.regular;
-  }
-
-  if (!finalUrl) {
-    const wikiRes = await fetchFromWikipedia(query, 1);
-    if (wikiRes.length > 0) {
-      finalUrl = wikiRes[0].urls.regular;
+  if (!targetUrl) {
+    const unsplashRes = await fetchFromUnsplash(query, 1);
+    if (unsplashRes.length > 0) {
+      targetUrl = unsplashRes[0].urls.regular;
     }
   }
 
-  if (!finalUrl) {
-    const hash = cleanKey.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    finalUrl = NEUTRAL_LANDSCAPE_POOL[hash % NEUTRAL_LANDSCAPE_POOL.length];
+  if (!targetUrl) {
+    const wikiRes = await fetchFromWikipedia(query, 1);
+    if (wikiRes.length > 0) {
+      targetUrl = wikiRes[0].urls.regular;
+    }
   }
 
-  SINGLE_CACHE[cleanKey] = finalUrl;
-  return NextResponse.redirect(finalUrl);
+  if (!targetUrl) {
+    const hash = cleanKey.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    targetUrl = NEUTRAL_LANDSCAPE_POOL[hash % NEUTRAL_LANDSCAPE_POOL.length];
+  }
+
+  return proxyRemoteImage(targetUrl, query, 0);
 }
