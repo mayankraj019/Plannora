@@ -118,7 +118,7 @@ export default function ItineraryMap({ activities, activeActivityId, onActivityC
       const isFirst = initialLoad.current;
       el.style.cssText = `
         width: 36px; height: 36px;
-        background: ${CATEGORY_COLORS[activity.category] || "#E8935A"};
+        background: ${CATEGORY_COLORS[activity.category?.toLowerCase()] || "#E8935A"};
         border: 3px solid white;
         border-radius: 50% 50% 50% 0;
         transform: rotate(-45deg);

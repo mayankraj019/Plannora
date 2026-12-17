@@ -179,6 +179,9 @@ export default function TripPage() {
   ) || { lat: 48.8566, lng: 2.3522 }; // Paris as last-resort (neutral default)
 
   const cost = currentItinerary.estimatedTotalCost;
+  const tripDaysCount = Math.max(1, currentItinerary.days?.length || currentItinerary.user_duration || 1);
+  const perDayMin = cost?.perDayMin ?? (typeof cost?.min === "number" ? Math.round(cost.min / tripDaysCount) : undefined);
+  const perDayMax = cost?.perDayMax ?? (typeof cost?.max === "number" ? Math.round(cost.max / tripDaysCount) : undefined);
   const restaurants = currentItinerary.recommendedRestaurants || [];
   // Derive currency symbol — prefer explicit currencySymbol, then derive from currency code
   const currCode = cost?.currency || "USD";
@@ -236,9 +239,11 @@ export default function TripPage() {
                     {sym}{cost.min.toLocaleString()} – {sym}{cost.max.toLocaleString()}
                     <span className="text-sm font-normal text-midnight/50 dark:text-ivory/50 ml-1">{currCode}</span>
                   </p>
-                  <p className="text-xs text-midnight/60 dark:text-ivory/60 mb-4">
-                    ~{sym}{cost.perDayMin?.toLocaleString()}–{sym}{cost.perDayMax?.toLocaleString()}/day
-                  </p>
+                  {typeof perDayMin === "number" && typeof perDayMax === "number" && (
+                    <p className="text-xs text-midnight/60 dark:text-ivory/60 mb-4">
+                      ~{sym}{perDayMin.toLocaleString()}–{sym}{perDayMax.toLocaleString()}/day
+                    </p>
+                  )}
                   <div className="space-y-2">
                     {cost.breakdown && Object.entries(cost.breakdown).map(([key, val]: [string, any]) => (
                       <div key={key} className="flex justify-between text-xs">
@@ -433,14 +438,36 @@ export default function TripPage() {
                             </div>
                             <div className="flex flex-wrap items-center gap-4 text-xs text-midnight/60 dark:text-ivory/60 mb-4">
                               <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {act.location}</span>
+                              {act.duration && (
+                                <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {act.duration}</span>
+                              )}
                               <span className="flex items-center gap-1 uppercase tracking-widest">{act.category}</span>
                               <span className="flex items-center gap-1 font-semibold text-green-500">
                                 {typeof act.estimatedCost === 'object'
-                                  ? `${act.estimatedCost.currency || ""} ${act.estimatedCost.amount}`
+                                  ? (act.estimatedCost.note || (act.estimatedCost.amount === 0 ? "Free" : `${act.estimatedCost.currency || ""} ${act.estimatedCost.amount}`))
                                   : (act.estimatedCost || "Free")}
                               </span>
+                              {act.bookingRequired && (
+                                <span className="px-2 py-0.5 rounded-full bg-amber/10 text-amber border border-amber/20 text-[10px] font-semibold">
+                                  Booking recommended
+                                </span>
+                              )}
                             </div>
                             <p className="text-sm leading-relaxed text-midnight/80 dark:text-ivory/80">{act.description}</p>
+                            {act.tips && (
+                              <p className="mt-3 text-xs text-amber/90 bg-amber/5 border border-amber/15 rounded-xl px-3 py-2 leading-relaxed">
+                                💡 <span className="font-semibold">Tip:</span> {act.tips}
+                              </p>
+                            )}
+                            {index !== day.activities.length - 1 && act.transportToNext?.mode && act.transportToNext?.duration && (
+                              <div className="mt-3 pt-2.5 border-t border-ivory/10 flex flex-wrap items-center gap-2 text-[11px] text-midnight/50 dark:text-ivory/50">
+                                <span className="font-semibold text-cyan-400">Next stop:</span>
+                                <span>{act.transportToNext.mode} ({act.transportToNext.duration}{act.transportToNext.cost && act.transportToNext.cost !== "0" ? ` · ${act.transportToNext.cost}` : ""})</span>
+                                {act.transportToNext.instructions && (
+                                  <span className="opacity-80">— {act.transportToNext.instructions}</span>
+                                )}
+                              </div>
+                            )}
                           </div>
                         </motion.div>
                       ))}
@@ -598,7 +625,12 @@ export default function TripPage() {
                 <div className="bg-gradient-to-br from-amber to-coral p-8 rounded-3xl text-white shadow-xl">
                   <p className="text-sm font-semibold uppercase tracking-wider opacity-80 mb-2">Total Estimated Trip Cost</p>
                   <p className="text-5xl font-display font-bold mb-1">{sym}{cost.min.toLocaleString()} – {sym}{cost.max.toLocaleString()}</p>
-                  <p className="opacity-80 text-sm">{currCode} · ~{sym}{cost.perDayMin?.toLocaleString()}–{sym}{cost.perDayMax?.toLocaleString()} per day</p>
+                  <p className="opacity-80 text-sm">
+                    {currCode}
+                    {typeof perDayMin === "number" && typeof perDayMax === "number"
+                      ? ` · ~${sym}${perDayMin.toLocaleString()}–${sym}${perDayMax.toLocaleString()} per day`
+                      : ""}
+                  </p>
                 </div>
 
                 {/* Breakdown */}

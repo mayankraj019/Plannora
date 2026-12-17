@@ -83,24 +83,24 @@ export async function POST(req: NextRequest) {
           },
           temperature: 0.9, // higher temp for more variety
           topP: 0.9,
-          maxOutputTokens: 2048,
+          maxOutputTokens: 16384,
         },
       },
       { apiVersion: "v1beta" }
     );
 
     const prompt = `
-You are Plannora's expert AI travel planner. Generate a NEW, ALTERNATIVE day plan for a trip.
+You are Plannora's expert AI travel planner. Generate a NEW, ALTERNATIVE, richly detailed day plan for a trip.
 
-CRITICAL: EVERY SINGLE STRING VALUE IN THE JSON RESPONSE MUST BE IN THE TARGET LANGUAGE. 
-NO ENGLISH ALLOWED EXCEPT FOR THE JSON KEYS.
+CRITICAL: EVERY SINGLE STRING VALUE IN THE JSON RESPONSE MUST BE IN THE TARGET LANGUAGE (except JSON keys and technical activity "id" identifiers).
+NO ENGLISH ALLOWED IF TARGET LANGUAGE IS NOT ENGLISH, EXCEPT FOR THE JSON KEYS AND TECHNICAL IDs.
 
 TARGET LANGUAGE: ${language || "English"}
 
 CONTEXT:
 - Destination: ${destination}
 - Day Number: ${dayNumber}
-- ALL names, themes, descriptions, meals, and instructions MUST be in ${language || "English"}.
+- ALL names, themes, descriptions, tips, meals, weatherNote, and instructions MUST be in ${language || "English"}.
 - Transliterate specific names into the target script (e.g. Devanagari for Hindi).
 
 Context:
@@ -113,6 +113,9 @@ Context:
 
 IMPORTANT RULES:
 - Create a COMPLETELY DIFFERENT theme and set of activities than the previous theme.
+- STRICTLY include 5 to 6 thoughtfully sequenced activities spanning Morning, Midday, Afternoon, Late Afternoon/Sunset, and Evening/Night (never return only 2 or 3 activities).
+- Provide vivid 2-3 sentence descriptions, practical insider tips, realistic durations, and clear transportToNext instructions for every activity.
+- Provide specific, appetizing breakfast, lunch, and dinner suggestions with local venue names and estimatedCost.
 - All activity coordinates MUST be real, accurate coordinates near ${destination}.
 - Use local currency: ${currency?.code} (symbol: ${currency?.symbol})
 - Ensure meals and activities fit the budget.
@@ -153,6 +156,14 @@ Return ONLY the JSON matching the provided schema.
     }
 
     if (!newDay) throw lastError || new Error("Failed after retries");
+
+    if (Array.isArray(newDay.activities)) {
+      const stamp = Date.now();
+      newDay.activities = newDay.activities.map((act: any, idx: number) => ({
+        ...act,
+        id: act.id || `regen_day_${dayNumber}_${stamp}_${idx + 1}`,
+      }));
+    }
 
     return NextResponse.json({ success: true, day: newDay });
   } catch (error: any  ) {

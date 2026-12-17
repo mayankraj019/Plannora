@@ -79,7 +79,7 @@ export default function DestinationSelector({
                       )
                     : null;
                 const catColor =
-                  CATEGORY_COLORS[activity.category || ""] || "#E8935A";
+                  CATEGORY_COLORS[activity.category?.toLowerCase() || ""] || "#E8935A";
 
                 return (
                   <button
