@@ -19,6 +19,8 @@ test("Phase 6 Route Transformation: every page integrates the shared design syst
   assert.ok(planSrc.includes("FormField"));
   assert.ok(planSrc.includes("Textarea"));
   assert.ok(planSrc.includes('role="listbox"'));
+  assert.ok(planSrc.includes("<User className={iconClass}"));
+  assert.ok(planSrc.includes("<ThreePeopleIcon className={iconClass}"));
   assert.ok(!planSrc.includes("dark:bg-[#111727]"));
 
   const genSrc = fs.readFileSync(path.join(ROOT, "app/plan/generating/page.tsx"), "utf8");

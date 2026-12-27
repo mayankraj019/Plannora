@@ -11,13 +11,35 @@ import {
   ProgressBar,
   Textarea,
 } from "@/components/ui";
-import { ArrowRight, ArrowLeft, Users, MapPin, Sparkles, Loader2 } from "lucide-react";
+import { ArrowRight, ArrowLeft, User, Users, MapPin, Sparkles, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { RequireAuth } from "@/components/auth/AuthProvider";
 import { toast } from "@/store/toastStore";
+
+function ThreePeopleIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="7" r="3" />
+      <path d="M7 21v-2a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2" />
+      <circle cx="5" cy="9.5" r="2.25" />
+      <path d="M1.5 21v-1.5a3.5 3.5 0 0 1 3.5-3.5h.5" />
+      <circle cx="19" cy="9.5" r="2.25" />
+      <path d="M22.5 21v-1.5a3.5 3.5 0 0 0-3.5-3.5h-.5" />
+    </svg>
+  );
+}
 
 const STEP_NAMES = [
   "Language",
@@ -312,6 +334,7 @@ function PlanWizardContent() {
                   <div className="grid grid-cols-2 gap-4 mt-2">
                     {["solo", "family", "couple", "group"].map((comp) => {
                       const active = companions === comp;
+                      const iconClass = `w-8 h-8 mb-3 ${active ? "text-[#FF8C42]" : "text-[#ebe1d7]/45"}`;
                       return (
                         <button
                           key={comp}
@@ -324,10 +347,13 @@ function PlanWizardContent() {
                               : "border-white/10 bg-[#0b0b0c] hover:border-[#FF8C42]/40 text-[#ebe1d7]/75"
                           }`}
                         >
-                          <Users
-                            className={`w-8 h-8 mb-3 ${active ? "text-[#FF8C42]" : "text-[#ebe1d7]/45"}`}
-                            aria-hidden="true"
-                          />
+                          {comp === "solo" ? (
+                            <User className={iconClass} aria-hidden="true" />
+                          ) : comp === "couple" ? (
+                            <Users className={iconClass} aria-hidden="true" />
+                          ) : (
+                            <ThreePeopleIcon className={iconClass} />
+                          )}
                           <div className="font-semibold capitalize text-lg">{comp}</div>
                         </button>
                       );
