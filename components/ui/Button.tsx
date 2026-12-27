@@ -1,47 +1,72 @@
 "use client";
 import { ButtonHTMLAttributes, forwardRef } from "react";
-import { motion, HTMLMotionProps } from "framer-motion";
+import { motion, HTMLMotionProps, useReducedMotion } from "framer-motion";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
-type ButtonSize = "sm" | "md" | "lg";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger";
+export type ButtonSize = "sm" | "md" | "lg";
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  loading?: boolean;
 }
 
+/**
+ * Shared Noche Viva + Plannora action button with accessible focus states,
+ * touch-friendly targets, loading feedback, and reduced-motion support.
+ */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "primary", size = "md", children, ...props }, ref) => {
+  (
+    {
+      className,
+      variant = "primary",
+      size = "md",
+      loading = false,
+      disabled,
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    const prefersReducedMotion = useReducedMotion();
+    const isDisabled = Boolean(disabled || loading);
+
     const base =
-      "relative inline-flex items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber disabled:opacity-50 disabled:pointer-events-none ring-offset-background overflow-hidden";
+      "relative inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-midnight disabled:opacity-50 disabled:pointer-events-none overflow-hidden cursor-pointer";
 
     const variants: Record<ButtonVariant, string> = {
       primary:
-        "bg-amber text-white shadow-[0_4px_14px_rgba(232,147,90,0.39)] after:absolute after:inset-0 after:rounded-lg after:opacity-0 after:transition-opacity hover:after:opacity-100 after:shadow-[0_0_20px_6px_rgba(232,147,90,0.35)]",
+        "bg-[#FF8C42] text-[#0b0b0c] font-semibold shadow-sm hover:bg-[#e57c38]",
       secondary:
-        "bg-teal text-midnight shadow-md hover:bg-[#34BFA4]",
+        "bg-[#1a1a1f] text-[#ebe1d7] border border-white/15 hover:bg-[#23232a] hover:border-amber/40",
       outline:
-        "border border-amber/30 hover:bg-amber/10 text-amber",
+        "border border-amber/35 bg-transparent hover:bg-amber/10 text-amber",
       ghost:
-        "hover:bg-amber/10 text-midnight dark:text-ivory",
+        "bg-transparent hover:bg-white/10 text-ivory",
+      danger:
+        "bg-coral/15 text-coral border border-coral/35 hover:bg-coral/25",
     };
 
     const sizes: Record<ButtonSize, string> = {
-      sm: "h-9 px-4 text-sm",
-      md: "h-11 px-6 text-base",
-      lg: "h-14 px-8 text-lg",
+      sm: "min-h-9 px-4 text-sm",
+      md: "min-h-11 px-6 text-base",
+      lg: "min-h-14 px-8 text-lg",
     };
 
     return (
       <motion.button
         ref={ref}
-        whileHover={{ scale: 1.04, y: -1 }}
-        whileTap={{ scale: 0.96 }}
-        transition={{ type: "spring", stiffness: 400, damping: 20 }}
+        disabled={isDisabled}
+        aria-busy={loading || undefined}
+        whileHover={prefersReducedMotion || isDisabled ? undefined : { scale: 1.02, y: -1 }}
+        whileTap={prefersReducedMotion || isDisabled ? undefined : { scale: 0.98 }}
+        transition={{ type: "spring", stiffness: 420, damping: 24 }}
         className={cn(base, variants[variant], sizes[size], className)}
         {...(props as HTMLMotionProps<"button">)}
       >
+        {loading && <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />}
         {children}
       </motion.button>
     );

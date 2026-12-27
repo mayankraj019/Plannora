@@ -49,15 +49,11 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#050A18] text-[#E8F0FF] flex flex-col items-center justify-center font-body relative overflow-y-auto py-10 px-4 md:px-6">
-      {/* Background decoration */}
-      <div className="absolute top-[-20%] left-[-20%] w-[500px] h-[500px] bg-[#FF8C42]/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-20%] w-[500px] h-[500px] bg-[#7B2FBE]/5 rounded-full blur-[120px] pointer-events-none" />
-
+    <div className="min-h-[100dvh] bg-[#0b0b0c] text-[#ebe1d7] flex flex-col items-center justify-center font-body relative overflow-y-auto py-10 px-4 md:px-6">
       {/* Grid Pattern */}
-      <div className="grid-bg absolute inset-0 z-0 pointer-events-none opacity-20" />
+      <div className="grid-bg absolute inset-0 z-0 pointer-events-none opacity-25" />
 
-      <Link href="/auth/login" className="absolute top-8 left-8 flex items-center gap-2 text-[#E8F0FF]/60 hover:text-white transition-colors text-sm font-semibold">
+      <Link href="/auth/login" className="absolute top-8 left-8 flex items-center gap-2 text-[#ebe1d7]/60 hover:text-white transition-colors text-sm font-semibold">
         <ArrowLeft className="w-4 h-4" /> Back to Login
       </Link>
 
@@ -65,25 +61,16 @@ export default function ForgotPasswordPage() {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md plannora-glass border border-cyan-500/10 shadow-2xl rounded-2xl md:rounded-3xl p-5 sm:p-6 md:p-8 lg:p-10 relative z-10"
+        className="w-full max-w-md plannora-glass border border-white/10 shadow-2xl rounded-2xl md:rounded-3xl p-5 sm:p-6 md:p-8 lg:p-10 relative z-10"
       >
         {/* Brand Logo & Name */}
         <div className="flex justify-center mb-6">
           <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/5 border border-cyan-500/20 p-1.5 shadow-xl">
-                <img src="/plannora-logo.png" alt="Plannora Logo" className="w-full h-full object-contain" />
-              </div>
-              <div
-                className="absolute inset-0 rounded-xl"
-                style={{
-                  boxShadow: "0 0 12px rgba(0,245,255,0.3)",
-                  animation: "pulseRing 2s ease-out infinite",
-                }}
-              />
+            <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/5 border border-white/15 p-1.5 shadow-xl">
+              <img src="/plannora-logo.png" alt="Plannora Logo" className="w-full h-full object-contain" />
             </div>
             <span className="font-display font-bold text-2xl tracking-tight text-white">
-              Plan<span style={{ color: "#00F5FF" }} className="neon-text">nora</span>
+              Plan<span style={{ color: "#FF8C42" }}>nora</span>
             </span>
           </div>
         </div>
@@ -91,13 +78,13 @@ export default function ForgotPasswordPage() {
         {/* Heading */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-display font-semibold text-white tracking-tight mb-2">Forgot Password</h1>
-          <p className="text-sm text-[#E8F0FF]/60 font-body">
+          <p className="text-sm text-[#ebe1d7]/65 font-body">
             Enter your email address and we'll send you a 6-digit code to reset your password.
           </p>
         </div>
 
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-[#FF4D6D]/10 border border-[#FF4D6D]/20 flex items-center gap-3 text-[#FF4D6D] text-sm">
+          <div className="mb-6 p-4 rounded-xl bg-[#D1495B]/10 border border-[#D1495B]/25 flex items-center gap-3 text-[#D1495B] text-sm">
             <AlertCircle className="w-5 h-5 shrink-0" />
             <p>{error}</p>
           </div>
@@ -106,16 +93,16 @@ export default function ForgotPasswordPage() {
         <form onSubmit={handleResetRequest} className="flex flex-col gap-5">
           {/* Email Address */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E8F0FF]/60 ml-1">Email Address</label>
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#ebe1d7]/65 ml-1">Email Address</label>
             <div className="relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#E8F0FF]/40" />
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ebe1d7]/45" aria-hidden="true" />
               <Input
                 type="email"
                 placeholder="hello@traveler.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="h-12 pl-11 bg-[#050A18]/50 border-cyan-500/10 focus-visible:ring-1 focus-visible:ring-cyan-400 focus-visible:border-cyan-400 rounded-xl"
+                className="h-12 pl-11 bg-[#0b0b0c]/70 border-white/10 focus-visible:ring-1 focus-visible:ring-[#FF8C42] focus-visible:border-[#FF8C42] rounded-xl"
               />
             </div>
           </div>
@@ -124,7 +111,7 @@ export default function ForgotPasswordPage() {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full mt-4 h-12 bg-gradient-to-r from-[#FF8C42] to-[#7B2FBE] hover:from-[#FF8C42]/90 hover:to-[#7B2FBE]/90 text-white font-semibold text-base shadow-[0_4px_20px_rgba(255,140,66,0.2)] rounded-xl relative overflow-hidden transition-all duration-300"
+            className="w-full mt-4 h-12 bg-[#FF8C42] hover:bg-[#e57c38] text-[#0b0b0c] font-semibold text-base rounded-xl relative overflow-hidden transition-colors"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import DynamicNoraChat from "@/components/ui/DynamicNoraChat";
+import ServiceWorkerRegistrar from "@/components/ui/ServiceWorkerRegistrar";
 import { ToastContainer } from "@/components/ui/Toast";
 import { ClerkProvider } from "@clerk/nextjs";
 
@@ -16,7 +17,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-  themeColor: "#FF7F50",
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#FF8C42",
   viewportFit: "cover" as const,
 };
 
@@ -31,7 +34,8 @@ export default function RootLayout({
   const content = (
     <html lang="en" className="h-full antialiased dark">
       <head>
-        {/* Preconnect & DNS prefetch to reduce font & image network latency on mobile */}
+        {/* Preconnect & DNS prefetch to reduce font & image network latency */}
+        <link rel="preconnect" href="https://images.higgs.ai" />
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://api.fontshare.com" />
@@ -46,19 +50,9 @@ export default function RootLayout({
         <AuthProvider clerkEnabled={clerkEnabled}>
           <DynamicNoraChat />
           <ToastContainer />
+          <ServiceWorkerRegistrar />
           {children}
         </AuthProvider>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                  navigator.serviceWorker.register('/sw.js');
-                });
-              }
-            `,
-          }}
-        />
       </body>
     </html>
   );

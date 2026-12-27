@@ -10,7 +10,7 @@ import ETAPanel from "./ETAPanel";
 const TravelModeMap = dynamic(() => import("./TravelModeMap"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-full flex items-center justify-center bg-[#080D1A]">
+    <div className="w-full h-full flex items-center justify-center bg-[#0b0b0c]">
       <Compass className="w-8 h-8 text-amber animate-spin" />
     </div>
   ),
@@ -137,14 +137,14 @@ export default function TravelModeOverlay({
         {/* ── Top Bar ── */}
         <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 lg:px-6 py-3 bg-gradient-to-b from-black/80 via-black/40 to-transparent" style={{ paddingTop: "max(12px, env(safe-area-inset-top))" }}>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal to-cyan flex items-center justify-center shadow-lg shadow-teal/20">
-              <Compass className="w-5 h-5 text-midnight" />
+            <div className="w-9 h-9 rounded-xl bg-[#FF8C42] flex items-center justify-center shadow-sm">
+              <Compass className="w-5 h-5 text-[#0b0b0c]" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="font-display font-bold text-white text-sm lg:text-base">
+              <h1 className="font-bold text-[#f4f2ee] text-sm lg:text-base">
                 Travel Mode
               </h1>
-              <p className="text-[11px] text-white/50">
+              <p className="text-[11px] text-[#ebe1d7]/60">
                 {itinerary.user_destination}
               </p>
             </div>
@@ -153,18 +153,22 @@ export default function TravelModeOverlay({
           <div className="flex items-center gap-2">
             {/* Toggle sidebar on mobile */}
             <button
+              type="button"
+              aria-label={sidebarOpen ? "Hide destinations list" : "Show destinations list"}
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+              className="lg:hidden min-w-11 min-h-11 rounded-xl bg-[#121215]/90 border border-white/15 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/15 transition-colors cursor-pointer"
             >
-              <Locate className="w-4 h-4" />
+              <Locate className="w-4 h-4" aria-hidden="true" />
             </button>
 
             <button
+              type="button"
+              aria-label="Exit Travel Mode"
               onClick={onClose}
-              className="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white hover:bg-red-500/30 hover:text-red-400 transition-colors"
+              className="min-w-11 min-h-11 rounded-xl bg-[#121215]/90 border border-white/15 backdrop-blur-md flex items-center justify-center text-white hover:bg-[#D1495B]/30 hover:text-[#D1495B] transition-colors cursor-pointer"
               title="Exit Travel Mode (Esc)"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -225,7 +229,7 @@ export default function TravelModeOverlay({
               opacity: sidebarOpen ? 1 : 0,
             }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="hidden lg:block h-full bg-[#0A0F1C]/95 backdrop-blur-xl border-l border-white/5 overflow-hidden shrink-0"
+            className="hidden lg:block h-full bg-[#0b0b0c]/95 backdrop-blur-xl border-l border-white/10 overflow-hidden shrink-0"
           >
             <DestinationSelector
               days={itinerary.days || []}
@@ -243,7 +247,7 @@ export default function TravelModeOverlay({
                 animate={{ y: 0 }}
                 exit={{ y: "100%" }}
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                className="lg:hidden absolute bottom-0 left-0 right-0 z-40 h-[55vh] bg-[#0A0F1C]/98 backdrop-blur-xl border-t border-white/10 rounded-t-3xl overflow-hidden"
+                className="lg:hidden absolute bottom-0 left-0 right-0 z-40 h-[55vh] bg-[#0b0b0c]/98 backdrop-blur-xl border-t border-white/10 rounded-t-3xl overflow-hidden"
                 style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
               >
                 {/* Drag Handle */}

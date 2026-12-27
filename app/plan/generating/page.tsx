@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { usePlannerStore } from "@/store/plannerStore";
 import { RequireAuth } from "@/components/auth/AuthProvider";
+import { toast } from "@/store/toastStore";
 
 const LOADING_MESSAGES = [
   "Geocoding your destination...",
@@ -38,22 +39,26 @@ async function geocodeDestination(query: string): Promise<{ lat: number; lng: nu
 function GeneratingContent() {
   const [messageIndex, setMessageIndex] = useState(0);
   const router = useRouter();
-  const { destination, dates, companions, tripTypes, budgetTier, preferences, language, setCurrentItinerary } =
-    usePlannerStore();
+  const {
+    destination,
+    dates,
+    companions,
+    tripTypes,
+    budgetTier,
+    preferences,
+    language,
+    setCurrentItinerary,
+  } = usePlannerStore();
   const hasCalledAPI = useRef(false);
-  // Guard: wait for Zustand to finish rehydrating from localStorage before reading state
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    // onFinishHydration fires when persist middleware is done loading from storage
     const unsub = usePlannerStore.persist.onFinishHydration(() => setHydrated(true));
-    // If we're in a soft navigation the store is already hydrated
     if (usePlannerStore.persist.hasHydrated()) setHydrated(true);
     return () => unsub();
   }, []);
 
   useEffect(() => {
-    // Don't proceed until the store has been rehydrated — avoids using stale/null destination
     if (!hydrated) return;
 
     const interval = setInterval(() => {
@@ -66,14 +71,12 @@ function GeneratingContent() {
 
       const destName = destination?.name?.trim() || "";
       if (!destName) {
-        alert("Please enter a destination first.");
+        toast.error("Please enter a destination first.");
         router.push("/plan");
         return;
       }
 
-      // Use pre-selected geocoded coordinates if available, otherwise geocode CLIENT-SIDE
-      const geoCoords = destination?.coordinates || await geocodeDestination(destName);
-
+      const geoCoords = destination?.coordinates || (await geocodeDestination(destName));
       const dateFrom = dates.from ? new Date(dates.from) : null;
       const dateTo = dates.to ? new Date(dates.to) : null;
 
@@ -103,7 +106,6 @@ function GeneratingContent() {
         if (data.success && data.itinerary) {
           const finalItinerary = {
             ...data.itinerary,
-            // Always use client-geocoded coordinates so the map is never wrong
             destinationCoordinates: geoCoords,
             user_destination: destName,
             user_dates:
@@ -118,74 +120,71 @@ function GeneratingContent() {
           setCurrentItinerary(finalItinerary);
           router.push("/trips/latest");
         } else {
-          alert(`Failed to generate itinerary: ${data.error}`);
+          toast.error(`Failed to generate itinerary: ${data.error || "Unknown error"}`);
           router.push("/plan");
         }
       } catch (error) {
         console.error("Error generating trip:", error);
-        alert("An unexpected error occurred during generation.");
+        toast.error("An unexpected error occurred during generation.");
         router.push("/plan");
       }
     };
 
     generateTrip();
-
     return () => clearInterval(interval);
-     
   }, [hydrated]);
 
   return (
-    <div className="min-h-screen bg-midnight text-ivory flex flex-col items-center justify-center font-body relative overflow-hidden">
-      <motion.div
-        animate={{ scale: [1, 1.2, 1], opacity: [0.1, 0.3, 0.1] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute w-96 h-96 bg-amber/30 rounded-full blur-[100px]"
-      />
+    <main className="min-h-screen bg-[#0b0b0c] text-[#ebe1d7] flex flex-col items-center justify-center font-body relative overflow-hidden px-4">
+      <div className="grid-bg fixed inset-0 pointer-events-none opacity-20" aria-hidden="true" />
 
-      <div className="z-10 flex flex-col items-center text-center max-w-md px-6">
+      <div className="z-10 flex flex-col items-center text-center max-w-md w-full px-6">
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-          className="mb-8 text-amber relative"
+          className="mb-8 relative flex items-center justify-center"
         >
-          <div className="w-24 h-24 rounded-3xl overflow-hidden bg-white/5 border border-amber/20 p-2 shadow-2xl">
-             { }
-<img src="/plannora-logo.png" alt="Plannora Logo" className="w-full h-full object-contain" />
-          </div>
+          <img
+            src="/plannora-logo.png"
+            alt="Plannora Logo"
+            className="w-20 h-20 rounded-full object-contain"
+          />
           <motion.div
-            animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
+            animate={{ scale: [1, 1.15, 1], opacity: [0.7, 1, 0.7] }}
             transition={{ duration: 2, repeat: Infinity }}
-            className="absolute -top-2 -right-2 bg-midnight p-1 rounded-full"
+            className="absolute -top-1 -right-1"
           >
-            <Sparkles className="w-6 h-6 text-coral" />
+            <Sparkles className="w-5 h-5 text-[#D9A74A]" aria-hidden="true" />
           </motion.div>
         </motion.div>
 
-        <h1 className="text-3xl font-display font-bold mb-4">Designing Your Journey</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#f4f2ee] mb-3">
+          Designing Your Journey
+        </h1>
 
-        <div className="h-8 overflow-hidden">
+        <div className="h-8 overflow-hidden" role="status" aria-live="polite">
           <motion.p
             key={messageIndex}
-            initial={{ y: 20, opacity: 0 }}
+            initial={{ y: 16, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -20, opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-ivory/60 text-lg"
+            exit={{ y: -16, opacity: 0 }}
+            transition={{ duration: 0.45 }}
+            className="text-[#ebe1d7]/70 text-base sm:text-lg"
           >
             {LOADING_MESSAGES[messageIndex]}
           </motion.p>
         </div>
 
-        <div className="w-full h-1 bg-ivory/10 rounded-full mt-8 overflow-hidden">
+        <div className="w-full h-1.5 bg-white/10 rounded-full mt-8 overflow-hidden">
           <motion.div
-            className="h-full bg-gradient-to-r from-amber to-coral"
+            className="h-full bg-[#FF8C42]"
             initial={{ width: "0%" }}
             animate={{ width: "100%" }}
             transition={{ duration: 20, ease: "linear" }}
           />
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

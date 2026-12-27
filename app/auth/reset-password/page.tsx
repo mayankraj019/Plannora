@@ -39,9 +39,9 @@ function ResetPasswordContent() {
   }, [requirements]);
 
   const strengthColor = useMemo(() => {
-    if (strengthScore <= 2) return "bg-[#FF4D6D]";
-    if (strengthScore <= 4) return "bg-[#FFD166]";
-    return "bg-[#00F5D4]";
+    if (strengthScore <= 2) return "bg-[#D1495B]";
+    if (strengthScore <= 4) return "bg-[#D9A74A]";
+    return "bg-[#2AB39A]";
   }, [strengthScore]);
 
   const isMatched = useMemo(() => {
@@ -97,37 +97,24 @@ function ResetPasswordContent() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#050A18] text-[#E8F0FF] flex flex-col items-center justify-center font-body relative overflow-y-auto py-10 px-4 md:px-6">
-      {/* Ambient background */}
-      <div className="absolute top-[-20%] left-[-20%] w-[500px] h-[500px] bg-[#FF8C42]/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-20%] w-[500px] h-[500px] bg-[#7B2FBE]/5 rounded-full blur-[120px] pointer-events-none" />
-
+    <div className="min-h-[100dvh] bg-[#0b0b0c] text-[#ebe1d7] flex flex-col items-center justify-center font-body relative overflow-y-auto py-10 px-4 md:px-6">
       {/* Grid Pattern */}
-      <div className="grid-bg absolute inset-0 z-0 pointer-events-none opacity-20" />
+      <div className="grid-bg absolute inset-0 z-0 pointer-events-none opacity-25" />
 
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md plannora-glass border border-cyan-500/10 shadow-2xl rounded-2xl md:rounded-3xl p-5 sm:p-6 md:p-8 lg:p-10 relative z-10"
+        className="w-full max-w-md plannora-glass border border-white/10 shadow-2xl rounded-2xl md:rounded-3xl p-5 sm:p-6 md:p-8 lg:p-10 relative z-10"
       >
         {/* Brand Logo & Name */}
         <div className="flex justify-center mb-6">
           <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/5 border border-cyan-500/20 p-1.5 shadow-xl">
-                <img src="/plannora-logo.png" alt="Plannora Logo" className="w-full h-full object-contain" />
-              </div>
-              <div
-                className="absolute inset-0 rounded-xl"
-                style={{
-                  boxShadow: "0 0 12px rgba(0,245,255,0.3)",
-                  animation: "pulseRing 2s ease-out infinite",
-                }}
-              />
+            <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/5 border border-white/15 p-1.5 shadow-xl">
+              <img src="/plannora-logo.png" alt="Plannora Logo" className="w-full h-full object-contain" />
             </div>
             <span className="font-display font-bold text-2xl tracking-tight text-white">
-              Plan<span style={{ color: "#00F5FF" }} className="neon-text">nora</span>
+              Plan<span style={{ color: "#FF8C42" }}>nora</span>
             </span>
           </div>
         </div>
@@ -135,13 +122,13 @@ function ResetPasswordContent() {
         {/* Heading */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-display font-semibold text-white tracking-tight mb-2">Reset Password</h1>
-          <p className="text-sm text-[#E8F0FF]/60 font-body">
+          <p className="text-sm text-[#ebe1d7]/65 font-body">
             Please enter the 6-digit code sent to <span className="text-[#FF8C42] font-semibold">{email || "your email"}</span> and your new password.
           </p>
         </div>
 
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-[#FF4D6D]/10 border border-[#FF4D6D]/20 flex items-center gap-3 text-[#FF4D6D] text-sm">
+          <div className="mb-6 p-4 rounded-xl bg-[#D1495B]/10 border border-[#D1495B]/25 flex items-center gap-3 text-[#D1495B] text-sm">
             <AlertCircle className="w-5 h-5 shrink-0" />
             <p>{error}</p>
           </div>
@@ -150,37 +137,38 @@ function ResetPasswordContent() {
         <form onSubmit={handleResetPassword} className="flex flex-col gap-5">
           {/* Verification Code */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E8F0FF]/60 ml-1">Verification Code</label>
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#ebe1d7]/65 ml-1">Verification Code</label>
             <div className="relative">
-              <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#E8F0FF]/40" />
+              <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ebe1d7]/45" aria-hidden="true" />
               <Input
                 type="text"
                 placeholder="6-digit code"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 required
-                className="h-12 pl-11 bg-[#050A18]/50 border-cyan-500/10 focus-visible:ring-1 focus-visible:ring-cyan-400 focus-visible:border-cyan-400 rounded-xl"
+                className="h-12 pl-11 bg-[#0b0b0c]/70 border-white/10 focus-visible:ring-1 focus-visible:ring-[#FF8C42] focus-visible:border-[#FF8C42] rounded-xl"
               />
             </div>
           </div>
 
           {/* New Password */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E8F0FF]/60 ml-1">New Password</label>
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#ebe1d7]/65 ml-1">New Password</label>
             <div className="relative">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#E8F0FF]/40" />
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ebe1d7]/45" aria-hidden="true" />
               <Input
                 type={showPassword ? "text" : "password"}
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="h-12 pl-11 pr-11 bg-[#050A18]/50 border-cyan-500/10 focus-visible:ring-1 focus-visible:ring-cyan-400 focus-visible:border-cyan-400 rounded-xl"
+                className="h-12 pl-11 pr-11 bg-[#0b0b0c]/70 border-white/10 focus-visible:ring-1 focus-visible:ring-[#FF8C42] focus-visible:border-[#FF8C42] rounded-xl"
               />
               <button
                 type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#E8F0FF]/40 hover:text-white transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#ebe1d7]/50 hover:text-white transition-colors"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -189,21 +177,22 @@ function ResetPasswordContent() {
 
           {/* Confirm Password */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E8F0FF]/60 ml-1">Confirm Password</label>
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#ebe1d7]/65 ml-1">Confirm Password</label>
             <div className="relative">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#E8F0FF]/40" />
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ebe1d7]/45" aria-hidden="true" />
               <Input
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="••••••••"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                className="h-12 pl-11 pr-11 bg-[#050A18]/50 border-cyan-500/10 focus-visible:ring-1 focus-visible:ring-cyan-400 focus-visible:border-cyan-400 rounded-xl"
+                className="h-12 pl-11 pr-11 bg-[#0b0b0c]/70 border-white/10 focus-visible:ring-1 focus-visible:ring-[#FF8C42] focus-visible:border-[#FF8C42] rounded-xl"
               />
               <button
                 type="button"
+                aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#E8F0FF]/40 hover:text-white transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#ebe1d7]/50 hover:text-white transition-colors"
               >
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -211,9 +200,9 @@ function ResetPasswordContent() {
             {confirmPassword !== "" && (
               <div className="flex items-center gap-1.5 mt-1 ml-1 text-xs">
                 {isMatched ? (
-                  <span className="text-[#00F5D4] flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Passwords match</span>
+                  <span className="text-[#2AB39A] flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Passwords match</span>
                 ) : (
-                  <span className="text-[#FF4D6D] flex items-center gap-1"><ShieldAlert className="w-3.5 h-3.5" /> Passwords do not match</span>
+                  <span className="text-[#D1495B] flex items-center gap-1"><ShieldAlert className="w-3.5 h-3.5" /> Passwords do not match</span>
                 )}
               </div>
             )}
@@ -223,13 +212,13 @@ function ResetPasswordContent() {
           {password.length > 0 && (
             <div className="flex flex-col gap-3 mt-1 bg-white/5 border border-white/5 p-4 rounded-2xl">
               <div className="flex justify-between items-center text-xs">
-                <span className="text-[#E8F0FF]/60 font-semibold uppercase tracking-wider">Strength</span>
+                <span className="text-[#ebe1d7]/65 font-semibold uppercase tracking-wider">Strength</span>
                 <span className={`font-bold uppercase tracking-wider ${
                   strengthScore <= 2
-                    ? "text-[#FF4D6D]"
+                    ? "text-[#D1495B]"
                     : strengthScore <= 4
-                    ? "text-[#FFD166]"
-                    : "text-[#00F5D4]"
+                    ? "text-[#D9A74A]"
+                    : "text-[#2AB39A]"
                 }`}>{strengthScore <= 2 ? "Weak" : strengthScore <= 4 ? "Medium" : "Strong"}</span>
               </div>
 
@@ -246,15 +235,15 @@ function ResetPasswordContent() {
 
               <div className="flex flex-col gap-1.5 mt-1">
                 {requirements.map((req) => (
-                  <div key={req.id} className="flex items-center gap-2.5 text-xs text-[#E8F0FF]/80">
+                  <div key={req.id} className="flex items-center gap-2.5 text-xs text-[#ebe1d7]/80">
                     <div className={`w-4 h-4 rounded-full flex items-center justify-center border ${
                       req.valid 
-                        ? "bg-[#00F5D4]/10 border-[#00F5D4]/30 text-[#00F5D4]" 
-                        : "bg-white/5 border-white/10 text-[#E8F0FF]/30"
+                        ? "bg-[#2AB39A]/15 border-[#2AB39A]/40 text-[#2AB39A]" 
+                        : "bg-white/5 border-white/10 text-[#ebe1d7]/35"
                     }`}>
-                      {req.valid ? <Check className="w-2.5 h-2.5" /> : <div className="w-1 h-1 rounded-full bg-[#E8F0FF]/30" />}
+                      {req.valid ? <Check className="w-2.5 h-2.5" /> : <div className="w-1 h-1 rounded-full bg-[#ebe1d7]/35" />}
                     </div>
-                    <span className={req.valid ? "text-[#E8F0FF]/50 line-through" : "text-[#E8F0FF]/80"}>
+                    <span className={req.valid ? "text-[#ebe1d7]/50 line-through" : "text-[#ebe1d7]/80"}>
                       {req.label}
                     </span>
                   </div>
@@ -263,11 +252,11 @@ function ResetPasswordContent() {
             </div>
           )}
 
-          {/* Submit Button (Gradient) */}
+          {/* Submit Button */}
           <Button
             type="submit"
             disabled={loading || strengthScore < 5 || !isMatched}
-            className="w-full mt-4 h-12 bg-gradient-to-r from-[#FF8C42] to-[#7B2FBE] hover:from-[#FF8C42]/90 hover:to-[#7B2FBE]/90 text-white font-semibold text-base shadow-[0_4px_20px_rgba(255,140,66,0.2)] rounded-xl relative overflow-hidden transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none"
+            className="w-full mt-4 h-12 bg-[#FF8C42] hover:bg-[#e57c38] text-[#0b0b0c] font-semibold text-base rounded-xl relative overflow-hidden transition-colors disabled:opacity-50 disabled:pointer-events-none"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -289,7 +278,7 @@ function ResetPasswordContent() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#050A18] flex items-center justify-center text-[#E8F0FF]/80">Loading reset details...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#0b0b0c] flex items-center justify-center text-[#ebe1d7]/80">Loading reset details...</div>}>
       <ResetPasswordContent />
     </Suspense>
   );

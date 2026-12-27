@@ -100,7 +100,7 @@ export default function TravelModeMap({
         width: ${size}px;
         height: ${size}px;
         background: ${catColor};
-        border: 3px solid ${isSelected ? "#FFD166" : "white"};
+        border: 3px solid ${isSelected ? "#D9A74A" : "white"};
         border-radius: 50% 50% 50% 0;
         transform: rotate(-45deg);
         cursor: pointer;

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { escapeXml } from "@/lib/apiSecurity";
 
 interface PhotoItem {
   id: string;
@@ -277,7 +278,8 @@ async function fetchFromWikipedia(query: string, count: number = 3): Promise<Pho
 }
 
 function generateDestinationSvg(destinationName: string, index: number = 0): string {
-  const cleanName = destinationName ? destinationName.split(",")[0].trim() : "Destination";
+  const rawName = destinationName ? destinationName.split(",")[0].trim() : "Destination";
+  const cleanName = escapeXml(rawName.slice(0, 64));
 
   const THEMES = [
     { bg1: "#0F172A", bg2: "#1E293B", accent1: "#FF7E5F", accent2: "#FEB47B" },
@@ -354,7 +356,9 @@ async function proxyRemoteImage(url: string, fallbackName: string, index: number
   return new NextResponse(svg, {
     status: 200,
     headers: {
-      "Content-Type": "image/svg+xml",
+      "Content-Type": "image/svg+xml; charset=utf-8",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "X-Content-Type-Options": "nosniff",
       "Cache-Control": "public, max-age=86400",
     },
   });

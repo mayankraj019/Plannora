@@ -13,7 +13,12 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  
+
+  // Never intercept cross-origin requests (e.g., CORS WebGL textures from images.higgs.ai)
+  if (new URL(request.url).origin !== self.location.origin) {
+    return;
+  }
+
   // Bypass Next.js RSC and prefetch requests so they don't get served HTML from cache
   if (
     request.headers.get('RSC') === '1' ||

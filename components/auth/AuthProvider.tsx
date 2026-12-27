@@ -28,7 +28,7 @@ export function useAuthStatus() {
 function getSafeRedirectUrl(): string {
   if (typeof window === "undefined") return "/";
   const raw = new URLSearchParams(window.location.search).get("redirect_url");
-  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
+  return raw && raw.startsWith("/") && !/^\/[\\/]/.test(raw) ? raw : "/";
 }
 
 function ClerkAuthSync({ children }: { children: React.ReactNode }) {
@@ -84,35 +84,33 @@ function ClerkAuthSync({ children }: { children: React.ReactNode }) {
 
   const isAuthRoute = pathname ? pathname.startsWith("/auth") : false;
 
-  if (loading) {
-    if (timeoutReached) {
-      return (
-        <div className="min-h-screen bg-[#050A18] text-[#E8F0FF] flex flex-col items-center justify-center p-6 text-center font-body">
-          <div className="w-full max-w-md bg-white/5 border border-[#FF4D6D]/20 p-8 rounded-3xl backdrop-blur-md">
-            <h2 className="text-xl font-display font-semibold text-[#FF4D6D] mb-4">Clerk Failed to Load</h2>
-            <p className="text-sm text-[#E8F0FF]/60 mb-6 leading-relaxed">
-              This usually happens if your Clerk Publishable Key is missing in Vercel, or if you are using <strong>Development Keys (pk_test_...)</strong> on a custom production domain (<strong>plannora.co.in</strong>).
-            </p>
-            <p className="text-xs text-[#E8F0FF]/40 bg-[#050A18] p-4 rounded-xl border border-white/5 font-mono break-all text-left">
-              Hostname: {typeof window !== "undefined" ? window.location.hostname : "unknown"}<br />
-              Key: {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? "Configured (Starts with " + process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY.substring(0, 10) + "...)" : "Not Configured"}
-            </p>
-            <button 
-              onClick={() => window.location.reload()}
-              className="mt-6 px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white font-semibold text-sm rounded-xl transition-all"
-            >
-              Retry Connection
-            </button>
-          </div>
+  // Show timeout helper only on /auth/* routes; never block public landing hero Frame 1
+  if (loading && isAuthRoute && timeoutReached) {
+    return (
+      <div className="min-h-screen bg-[#0b0b0c] text-[#ebe1d7] flex flex-col items-center justify-center p-6 text-center font-body">
+        <div className="w-full max-w-md bg-[#121215] border border-[#D1495B]/30 p-8 rounded-3xl">
+          <h2 className="text-xl font-display font-semibold text-[#D1495B] mb-4">Clerk Failed to Load</h2>
+          <p className="text-sm text-[#ebe1d7]/65 mb-6 leading-relaxed">
+            This usually happens if your Clerk Publishable Key is missing in Vercel, or if you are using <strong>Development Keys (pk_test_...)</strong> on a custom production domain (<strong>plannora.co.in</strong>).
+          </p>
+          <p className="text-xs text-[#ebe1d7]/40 bg-[#0b0b0c] p-4 rounded-xl border border-white/5 font-mono break-all text-left">
+            Hostname: {typeof window !== "undefined" ? window.location.hostname : "unknown"}<br />
+            Key: {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? "Configured (Starts with " + process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY.substring(0, 10) + "...)" : "Not Configured"}
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-6 px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white font-semibold text-sm rounded-xl transition-all"
+          >
+            Retry Connection
+          </button>
         </div>
-      );
-    }
-    return <div className="min-h-screen bg-[#050A18]" />;
+      </div>
+    );
   }
 
   // Prevent flash of auth page if user is logged in
   if (clerkUser && isAuthRoute) {
-    return <div className="min-h-screen bg-[#050A18]" />;
+    return <div className="min-h-screen bg-[#0b0b0c]" />;
   }
 
   return (
@@ -141,7 +139,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   }, [clerkEnabled, isSignedIn, authLoaded, router, pathname]);
 
   if (!clerkEnabled || !authLoaded || !isSignedIn) {
-    return <div className="min-h-screen bg-[#050A18]" />;
+    return <div className="min-h-screen bg-[#0b0b0c]" />;
   }
 
   return <>{children}</>;

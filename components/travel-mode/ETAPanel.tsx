@@ -109,8 +109,9 @@ export default function ETAPanel({ destination, userLocation }: ETAPanelProps) {
 
         {/* Google Maps Button */}
         <button
-          onClick={() => window.open(googleMapsUrl, "_blank")}
-          className="w-full flex items-center justify-center gap-2 h-11 rounded-xl bg-gradient-to-r from-amber to-coral text-white font-semibold text-sm shadow-lg shadow-amber/20 hover:shadow-amber/40 hover:scale-[1.02] active:scale-[0.98] transition-all"
+          type="button"
+          onClick={() => window.open(googleMapsUrl, "_blank", "noopener,noreferrer")}
+          className="w-full flex items-center justify-center gap-2 min-h-11 rounded-xl bg-[#FF8C42] hover:bg-[#e57c38] text-[#0b0b0c] font-bold text-sm active:scale-[0.98] transition-all cursor-pointer"
         >
           <Navigation className="w-4 h-4" />
           Open in Google Maps

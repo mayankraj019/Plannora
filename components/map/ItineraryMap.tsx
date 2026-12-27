@@ -248,7 +248,7 @@ export default function ItineraryMap({ activities, activeActivityId, onActivityC
   return (
     <div
       ref={mapContainer}
-      className="w-full h-full rounded-xl overflow-hidden shadow-lg"
+      className="w-full h-full rounded-xl overflow-hidden shadow-lg bg-[#0b0b0c]"
     />
   );
 }

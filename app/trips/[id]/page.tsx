@@ -3,48 +3,90 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
-import { MapPin, Calendar, Users, Wallet, Share, Download, Trash2, Edit2, MessageSquare, Clock, Coffee, UtensilsCrossed, Moon, TrendingUp, RefreshCw, BedDouble, ExternalLink, Plane, TrainFront, Bus, Compass } from "lucide-react";
+import Link from "next/link";
+import {
+  MapPin,
+  Calendar,
+  Users,
+  Wallet,
+  Share,
+  Download,
+  Trash2,
+  Sparkles,
+  Clock,
+  Coffee,
+  UtensilsCrossed,
+  Moon,
+  TrendingUp,
+  RefreshCw,
+  BedDouble,
+  ExternalLink,
+  Plane,
+  TrainFront,
+  Bus,
+  Compass,
+} from "lucide-react";
 
-/* ── Travel Mode (plugin — isolated, feature-flagged) ── */
 const TravelModeOverlay = dynamic(
   () => import("@/components/travel-mode/TravelModeOverlay"),
   { ssr: false, loading: () => null }
 );
 import DestinationGallery from "@/components/ui/DestinationGallery";
-import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
+import { AppHeader, Badge, Button, Card, Container } from "@/components/ui";
 import { usePlannerStore } from "@/store/plannerStore";
 import { RequireAuth } from "@/components/auth/AuthProvider";
+import { toast } from "@/store/toastStore";
 
-// Price tier colors based on repetition count (works for any currency symbol)
 function getPriceColor(priceRange: string): string {
   const count = priceRange?.length || 1;
-  if (count >= 3) return "text-coral";
-  if (count === 2) return "text-amber";
-  return "text-emerald-500";
+  if (count >= 3) return "text-[#D1495B]";
+  if (count === 2) return "text-[#FF8C42]";
+  return "text-[#2AB39A]";
 }
 
-// Resolve currency symbol from code — covers any destination
 function getCurrencySymbol(code: string): string {
   const map: Record<string, string> = {
-    INR: "₹", JPY: "¥", GBP: "£", EUR: "€", AUD: "A$", CAD: "CA$",
-    CNY: "¥", THB: "฿", SGD: "S$", AED: "AED ", MXN: "MX$", BRL: "R$",
-    KRW: "₩", CHF: "CHF ", NZD: "NZ$", SEK: "kr", NOK: "kr", DKK: "kr",
-    IDR: "Rp", MYR: "RM", VND: "₫", TRY: "₺", SAR: "﷼", ZAR: "R",
-    PHP: "₱", HKD: "HK$", USD: "$",
+    INR: "₹",
+    JPY: "¥",
+    GBP: "£",
+    EUR: "€",
+    AUD: "A$",
+    CAD: "CA$",
+    CNY: "¥",
+    THB: "฿",
+    SGD: "S$",
+    AED: "AED ",
+    MXN: "MX$",
+    BRL: "R$",
+    KRW: "₩",
+    CHF: "CHF ",
+    NZD: "NZ$",
+    SEK: "kr",
+    NOK: "kr",
+    DKK: "kr",
+    IDR: "Rp",
+    MYR: "RM",
+    VND: "₫",
+    TRY: "₺",
+    SAR: "﷼",
+    ZAR: "R",
+    PHP: "₱",
+    HKD: "HK$",
+    USD: "$",
   };
   return map[code?.toUpperCase()] || "$";
 }
 
 function TripPageContent() {
   const [activeId, setActiveId] = useState<string | undefined>();
-  const [activeTab, setActiveTab] = useState<"itinerary" | "guide" | "restaurants" | "budget">("itinerary");
+  const [activeTab, setActiveTab] = useState<"itinerary" | "guide" | "restaurants" | "budget">(
+    "itinerary"
+  );
   const [regeneratingDay, setRegeneratingDay] = useState<number | null>(null);
   const [addingAttractionIdx, setAddingAttractionIdx] = useState<number | null>(null);
   const [travelModeActive, setTravelModeActive] = useState(false);
-  const { step, setStep, currentItinerary, updateDay, addActivity, deleteActivity, language } = usePlannerStore();
+  const { currentItinerary, updateDay, addActivity, deleteActivity, language } = usePlannerStore();
 
-  // Extract all activities for map center fallback and Travel Mode
   const allActivities = useMemo(
     () => currentItinerary?.days?.flatMap((day: any) => day.activities) || [],
     [currentItinerary?.days]
@@ -52,11 +94,22 @@ function TripPageContent() {
 
   if (!currentItinerary) {
     return (
-      <div className="min-h-screen bg-ivory dark:bg-[#0A0F1C] flex items-center justify-center font-body">
-        <div className="text-center">
-          <h1 className="text-2xl font-display font-bold mb-4">No Trip Found</h1>
-          <Button onClick={() => window.location.href = '/plan'}>Start Planning</Button>
-        </div>
+      <div className="min-h-screen bg-[#0b0b0c] text-[#ebe1d7] flex flex-col font-body">
+        <AppHeader backHref="/" backLabel="home" />
+        <main className="flex-1 flex items-center justify-center px-4">
+          <Card className="max-w-md w-full text-center py-10">
+            <h1 className="text-2xl font-bold text-[#f4f2ee] mb-3">No Trip Found</h1>
+            <p className="text-sm text-[#ebe1d7]/65 mb-6">
+              Create an itinerary in the planner to inspect day-by-day plans, restaurants, and budget breakdowns.
+            </p>
+            <Link
+              href="/plan"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#FF8C42] hover:bg-[#e57c38] px-6 font-semibold text-[#0b0b0c] transition-colors"
+            >
+              Start Planning
+            </Link>
+          </Card>
+        </main>
       </div>
     );
   }
@@ -72,41 +125,48 @@ function TripPageContent() {
       try {
         await navigator.share(shareData);
       } catch (err) {
-        if ((err as Error).name !== 'AbortError') {
-          console.error('Error sharing:', err);
-        }
+        console.log("Share cancelled", err);
       }
     } else {
-      // Fallback: Copy to clipboard
       try {
         await navigator.clipboard.writeText(window.location.href);
-        alert("Share link copied to clipboard! You can now paste it on any platform.");
+        toast.success("Share link copied to clipboard!");
       } catch (err) {
-        console.error('Failed to copy', err);
+        console.error("Failed to copy", err);
       }
     }
   };
 
-  const handlePrint = () => { window.print(); };
+  const handlePrint = () => {
+    window.print();
+  };
 
   const handleBookHotels = () => {
     const dest = encodeURIComponent(currentItinerary.user_destination || "");
-    window.open(`https://www.booking.com/searchresults.html?ss=${dest}`, "_blank");
+    window.open(
+      `https://www.booking.com/searchresults.html?ss=${dest}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   const handleBookFlights = () => {
     const dest = encodeURIComponent(currentItinerary.user_destination || "");
-    window.open(`https://www.skyscanner.net/transport/flights-from/anywhere/to/${dest}`, "_blank");
+    window.open(
+      `https://www.skyscanner.net/transport/flights-from/anywhere/to/${dest}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   const handleBookTrains = () => {
     const dest = encodeURIComponent(currentItinerary.user_destination || "");
-    window.open(`https://www.google.com/search?q=trains+to+${dest}`, "_blank");
+    window.open(`https://www.google.com/search?q=trains+to+${dest}`, "_blank", "noopener,noreferrer");
   };
 
   const handleBookBus = () => {
     const dest = encodeURIComponent(currentItinerary.user_destination || "");
-    window.open(`https://www.redbus.in/search?toCityName=${dest}`, "_blank");
+    window.open(`https://www.redbus.in/search?toCityName=${dest}`, "_blank", "noopener,noreferrer");
   };
 
   const handleRegenerateDay = async (dayNumber: number, previousTheme: string) => {
@@ -122,56 +182,78 @@ function TripPageContent() {
           tripTypes: currentItinerary.user_tripTypes,
           companions: currentItinerary.user_companions,
           geo: currentItinerary.destinationCoordinates,
-          currency: { code: currentItinerary.estimatedTotalCost?.currency, symbol: currentItinerary.estimatedTotalCost?.currencySymbol },
+          currency: {
+            code: currentItinerary.estimatedTotalCost?.currency,
+            symbol: currentItinerary.estimatedTotalCost?.currencySymbol,
+          },
           previousTheme,
-          language
-        })
+          language,
+        }),
       });
       const data = await res.json();
       if (data.success && data.day) {
         updateDay(dayNumber, data.day);
+        toast.success(`Day ${dayNumber} regenerated!`);
       } else {
-        alert("Failed to regenerate day. Please try again.");
+        toast.error("Failed to regenerate day. Please try again.");
       }
     } catch (err) {
       console.error(err);
-      alert("Error regenerating day.");
+      toast.error("Error regenerating day.");
     } finally {
       setRegeneratingDay(null);
     }
   };
 
-  // ALWAYS use geocoded destinationCoordinates first — this is set client-side during generation
-  const mapCenter = (
-    currentItinerary.destinationCoordinates?.lat && currentItinerary.destinationCoordinates?.lng
+  const mapCenter =
+    (currentItinerary.destinationCoordinates?.lat && currentItinerary.destinationCoordinates?.lng
       ? currentItinerary.destinationCoordinates
-      : allActivities.find((a: any) => a.coordinates?.lat)?.coordinates
-  ) || { lat: 48.8566, lng: 2.3522 }; // Paris as last-resort (neutral default)
+      : allActivities.find((a: any) => a.coordinates?.lat)?.coordinates) || {
+      lat: 48.8566,
+      lng: 2.3522,
+    };
 
   const cost = currentItinerary.estimatedTotalCost;
-  const tripDaysCount = Math.max(1, currentItinerary.days?.length || currentItinerary.user_duration || 1);
-  const perDayMin = cost?.perDayMin ?? (typeof cost?.min === "number" ? Math.round(cost.min / tripDaysCount) : undefined);
-  const perDayMax = cost?.perDayMax ?? (typeof cost?.max === "number" ? Math.round(cost.max / tripDaysCount) : undefined);
+  const tripDaysCount = Math.max(
+    1,
+    currentItinerary.days?.length || currentItinerary.user_duration || 1
+  );
+  const perDayMin =
+    cost?.perDayMin ??
+    (typeof cost?.min === "number" ? Math.round(cost.min / tripDaysCount) : undefined);
+  const perDayMax =
+    cost?.perDayMax ??
+    (typeof cost?.max === "number" ? Math.round(cost.max / tripDaysCount) : undefined);
   const restaurants = currentItinerary.recommendedRestaurants || [];
-  // Derive currency symbol — prefer explicit currencySymbol, then derive from currency code
   const currCode = cost?.currency || "USD";
   const sym = cost?.currencySymbol || getCurrencySymbol(currCode);
 
   return (
-    <div className="min-h-screen bg-ivory dark:bg-[#0A0F1C] text-midnight dark:text-ivory font-body pb-24">
+    <div className="min-h-screen bg-[#0b0b0c] text-[#ebe1d7] font-body pb-24">
+      <AppHeader
+        backHref="/"
+        backLabel="home"
+        rightSlot={
+          <Link
+            href="/plan"
+            className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-[#FF8C42]/15 text-[#FF8C42] border border-[#FF8C42]/30 hover:bg-[#FF8C42]/25 transition-colors whitespace-nowrap"
+          >
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> Plan New Trip
+          </Link>
+        }
+      />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
-        <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
-
+      <Container as="main" size="xl" className="py-8 lg:py-12">
+        <div className="flex flex-col lg:flex-row gap-8 lg:gap-10">
           {/* ── Left Sticky Panel ── */}
-          <div className="w-full lg:w-1/3">
-            <div className="lg:sticky lg:top-8 lg:h-[calc(100vh-6rem)] lg:overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-amber/20 scrollbar-track-transparent flex flex-col gap-6 pb-6">
-
-              {/* Dynamic Destination Gallery */}
+          <aside className="w-full lg:w-1/3">
+            <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1 scrollbar-none flex flex-col gap-5 pb-4">
               <DestinationGallery destination={currentItinerary.user_destination} />
 
               <div className="flex flex-col gap-3">
-                <h1 className="text-3xl font-display font-bold leading-tight">{currentItinerary.tripTitle || currentItinerary.user_destination}</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold text-[#f4f2ee] leading-tight">
+                  {currentItinerary.tripTitle || currentItinerary.user_destination}
+                </h1>
                 <div className="flex flex-wrap gap-2">
                   {currentItinerary.user_tripTypes?.map((type: string) => (
                     <Badge key={type}>{type}</Badge>
@@ -179,55 +261,80 @@ function TripPageContent() {
                 </div>
               </div>
 
-              {/* Key Stats */}
-              <div className="grid grid-cols-2 gap-3 bg-white dark:bg-midnight/50 p-5 rounded-2xl border border-ivory/20 shadow-sm">
+              <Card className="grid grid-cols-2 gap-4 p-5">
                 <div className="flex flex-col gap-1">
-                  <span className="flex items-center gap-2 text-xs text-midnight/60 dark:text-ivory/60"><Calendar className="w-3 h-3" /> Dates</span>
-                  <span className="font-semibold text-sm">{currentItinerary.user_dates}</span>
+                  <span className="flex items-center gap-1.5 text-xs text-[#ebe1d7]/55">
+                    <Calendar className="w-3.5 h-3.5 text-[#FF8C42]" aria-hidden="true" /> Dates
+                  </span>
+                  <span className="font-semibold text-sm text-[#f4f2ee]">
+                    {currentItinerary.user_dates}
+                  </span>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="flex items-center gap-2 text-xs text-midnight/60 dark:text-ivory/60"><MapPin className="w-3 h-3" /> Location</span>
-                  <span className="font-semibold text-sm">{currentItinerary.user_destination}</span>
+                  <span className="flex items-center gap-1.5 text-xs text-[#ebe1d7]/55">
+                    <MapPin className="w-3.5 h-3.5 text-[#FF8C42]" aria-hidden="true" /> Location
+                  </span>
+                  <span className="font-semibold text-sm text-[#f4f2ee] truncate">
+                    {currentItinerary.user_destination}
+                  </span>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="flex items-center gap-2 text-xs text-midnight/60 dark:text-ivory/60"><Users className="w-3 h-3" /> Travelers</span>
-                  <span className="font-semibold text-sm capitalize">{currentItinerary.user_companions}</span>
+                  <span className="flex items-center gap-1.5 text-xs text-[#ebe1d7]/55">
+                    <Users className="w-3.5 h-3.5 text-[#FF8C42]" aria-hidden="true" /> Travelers
+                  </span>
+                  <span className="font-semibold text-sm capitalize text-[#f4f2ee]">
+                    {currentItinerary.user_companions}
+                  </span>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="flex items-center gap-2 text-xs text-midnight/60 dark:text-ivory/60"><Wallet className="w-3 h-3" /> Budget</span>
-                  <span className="font-semibold text-sm capitalize">{currentItinerary.user_budget}</span>
+                  <span className="flex items-center gap-1.5 text-xs text-[#ebe1d7]/55">
+                    <Wallet className="w-3.5 h-3.5 text-[#FF8C42]" aria-hidden="true" /> Budget
+                  </span>
+                  <span className="font-semibold text-sm capitalize text-[#f4f2ee]">
+                    {currentItinerary.user_budget}
+                  </span>
                 </div>
-              </div>
+              </Card>
 
-              {/* Budget Estimate Summary */}
               {cost && (
-                <div className="bg-gradient-to-br from-amber/10 to-coral/10 border border-amber/20 p-5 rounded-2xl">
-                  <h3 className="font-semibold text-sm uppercase tracking-wider text-amber mb-3 flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4" /> Estimated Budget
-                  </h3>
-                  <p className="text-2xl font-display font-bold mb-1">
-                    {sym}{cost.min.toLocaleString()} – {sym}{cost.max.toLocaleString()}
-                    <span className="text-sm font-normal text-midnight/50 dark:text-ivory/50 ml-1">{currCode}</span>
+                <div className="bg-[#121215] border border-[#FF8C42]/30 p-5 rounded-2xl">
+                  <h2 className="font-semibold text-xs font-mono uppercase tracking-wider text-[#FF8C42] mb-2 flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4" aria-hidden="true" /> Estimated Budget
+                  </h2>
+                  <p className="text-2xl font-bold text-[#f4f2ee] mb-1">
+                    {sym}
+                    {cost.min.toLocaleString()} – {sym}
+                    {cost.max.toLocaleString()}
+                    <span className="text-sm font-normal text-[#ebe1d7]/55 ml-1.5">{currCode}</span>
                   </p>
                   {typeof perDayMin === "number" && typeof perDayMax === "number" && (
-                    <p className="text-xs text-midnight/60 dark:text-ivory/60 mb-4">
-                      ~{sym}{perDayMin.toLocaleString()}–{sym}{perDayMax.toLocaleString()}/day
+                    <p className="text-xs text-[#ebe1d7]/60 mb-4">
+                      ~{sym}
+                      {perDayMin.toLocaleString()}–{sym}
+                      {perDayMax.toLocaleString()}/day
                     </p>
                   )}
                   <div className="space-y-2">
-                    {cost.breakdown && Object.entries(cost.breakdown).map(([key, val]: [string, any]) => (
-                      <div key={key} className="flex justify-between text-xs">
-                        <span className="capitalize text-midnight/60 dark:text-ivory/60">{key}</span>
-                        <span className="font-semibold">{sym}{val.toLocaleString()}</span>
-                      </div>
-                    ))}
+                    {cost.breakdown &&
+                      Object.entries(cost.breakdown).map(([key, val]: [string, any]) => (
+                        <div key={key} className="flex justify-between text-xs">
+                          <span className="capitalize text-[#ebe1d7]/65">{key}</span>
+                          <span className="font-semibold text-[#f4f2ee]">
+                            {sym}
+                            {val.toLocaleString()}
+                          </span>
+                        </div>
+                      ))}
                   </div>
                   {cost.budgetTips?.length > 0 && (
-                    <div className="mt-4 pt-4 border-t border-amber/20">
-                      <p className="text-xs font-semibold text-amber mb-2">Money-Saving Tips</p>
-                      <ul className="space-y-1">
+                    <div className="mt-4 pt-4 border-t border-white/10">
+                      <p className="text-xs font-semibold text-[#FF8C42] mb-2">Money-Saving Tips</p>
+                      <ul className="space-y-1.5">
                         {cost.budgetTips.map((tip: string, i: number) => (
-                          <li key={i} className="text-xs text-midnight/70 dark:text-ivory/70 flex gap-2"><span>💡</span>{tip}</li>
+                          <li key={i} className="text-xs text-[#ebe1d7]/75 flex gap-2">
+                            <span aria-hidden="true">💡</span>
+                            <span>{tip}</span>
+                          </li>
                         ))}
                       </ul>
                     </div>
@@ -235,151 +342,206 @@ function TripPageContent() {
                 </div>
               )}
 
-              {/* Actions */}
               <div className="flex flex-wrap gap-3">
-                <Button variant="outline" className="flex-1 gap-2" onClick={handleShare}><Share className="w-4 h-4" /> Share</Button>
-                <Button variant="outline" className="flex-1 gap-2" onClick={handlePrint}><Download className="w-4 h-4" /> PDF</Button>
-                <Button className="w-full gap-2 bg-gradient-to-r from-amber to-coral hover:opacity-90 border-0" onClick={handleBookHotels}>
-                  <BedDouble className="w-4 h-4" /> Book Hotels <ExternalLink className="w-3 h-3 opacity-70 ml-auto" />
+                <Button variant="outline" className="flex-1" onClick={handleShare}>
+                  <Share className="w-4 h-4" aria-hidden="true" /> Share
                 </Button>
-                {/* ── Travel Mode (plugin) ── */}
+                <Button variant="outline" className="flex-1" onClick={handlePrint}>
+                  <Download className="w-4 h-4" aria-hidden="true" /> PDF
+                </Button>
+                <Button
+                  className="w-full bg-[#FF8C42] hover:bg-[#e57c38] text-[#0b0b0c] border-0"
+                  onClick={handleBookHotels}
+                >
+                  <BedDouble className="w-4 h-4" aria-hidden="true" />
+                  <span>Book Hotels</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-80 ml-auto" aria-hidden="true" />
+                </Button>
                 {process.env.NEXT_PUBLIC_TRAVEL_MODE_ENABLED !== "false" && (
                   <Button
-                    className="w-full gap-2 bg-gradient-to-r from-teal to-cyan text-midnight font-bold hover:opacity-90 border-0 shadow-[0_4px_20px_rgba(0,245,212,0.25)]"
+                    className="w-full bg-[#2AB39A] hover:bg-[#239a84] text-[#0b0b0c] font-bold border-0 shadow-sm"
                     onClick={() => setTravelModeActive(true)}
                   >
-                    <Compass className="w-4 h-4" /> Start Journey
+                    <Compass className="w-4 h-4" aria-hidden="true" /> Start Journey
                   </Button>
                 )}
               </div>
 
-              {/* Book Tickets Section */}
-              <div className="bg-white dark:bg-midnight/50 p-5 rounded-2xl border border-ivory/20 shadow-sm flex flex-col gap-4">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-midnight/40 dark:text-ivory/40">Book Tickets</h3>
+              <Card className="p-5 flex flex-col gap-3">
+                <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-[#ebe1d7]/55">
+                  Book Tickets
+                </h2>
                 <div className="grid grid-cols-1 gap-2">
-                  <Button variant="outline" className="justify-start gap-3 h-12 border-ivory/20 hover:bg-amber/5 hover:border-amber/40 transition-all" onClick={handleBookFlights}>
-                    <div className="w-8 h-8 rounded-lg bg-cyan-400/10 flex items-center justify-center text-cyan-400">
-                      <Plane className="w-4 h-4" />
+                  <Button
+                    variant="secondary"
+                    className="justify-start gap-3 min-h-12 px-3 bg-[#0b0b0c]"
+                    onClick={handleBookFlights}
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-[#2AB39A]/15 flex items-center justify-center text-[#2AB39A] shrink-0">
+                      <Plane className="w-4 h-4" aria-hidden="true" />
                     </div>
-                    <div className="flex flex-col items-start">
-                      <span className="text-sm font-semibold">Flights</span>
-                      <span className="text-[10px] opacity-60">Skyscanner / Google Flights</span>
+                    <div className="flex flex-col items-start text-left">
+                      <span className="text-sm font-semibold text-[#f4f2ee]">Flights</span>
+                      <span className="text-[11px] text-[#ebe1d7]/55">Skyscanner / Google Flights</span>
                     </div>
-                    <ExternalLink className="w-3 h-3 opacity-40 ml-auto" />
+                    <ExternalLink className="w-3.5 h-3.5 opacity-50 ml-auto" aria-hidden="true" />
                   </Button>
 
-                  <Button variant="outline" className="justify-start gap-3 h-12 border-ivory/20 hover:bg-amber/5 hover:border-amber/40 transition-all" onClick={handleBookTrains}>
-                    <div className="w-8 h-8 rounded-lg bg-violet-400/10 flex items-center justify-center text-violet-400">
-                      <TrainFront className="w-4 h-4" />
+                  <Button
+                    variant="secondary"
+                    className="justify-start gap-3 min-h-12 px-3 bg-[#0b0b0c]"
+                    onClick={handleBookTrains}
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-[#D9A74A]/15 flex items-center justify-center text-[#D9A74A] shrink-0">
+                      <TrainFront className="w-4 h-4" aria-hidden="true" />
                     </div>
-                    <div className="flex flex-col items-start">
-                      <span className="text-sm font-semibold">Trains</span>
-                      <span className="text-[10px] opacity-60">Search Rail / IRCTC</span>
+                    <div className="flex flex-col items-start text-left">
+                      <span className="text-sm font-semibold text-[#f4f2ee]">Trains</span>
+                      <span className="text-[11px] text-[#ebe1d7]/55">Search Rail / IRCTC</span>
                     </div>
-                    <ExternalLink className="w-3 h-3 opacity-40 ml-auto" />
+                    <ExternalLink className="w-3.5 h-3.5 opacity-50 ml-auto" aria-hidden="true" />
                   </Button>
 
-                  <Button variant="outline" className="justify-start gap-3 h-12 border-ivory/20 hover:bg-amber/5 hover:border-amber/40 transition-all" onClick={handleBookBus}>
-                    <div className="w-8 h-8 rounded-lg bg-amber-400/10 flex items-center justify-center text-amber-400">
-                      <Bus className="w-4 h-4" />
+                  <Button
+                    variant="secondary"
+                    className="justify-start gap-3 min-h-12 px-3 bg-[#0b0b0c]"
+                    onClick={handleBookBus}
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-[#FF8C42]/15 flex items-center justify-center text-[#FF8C42] shrink-0">
+                      <Bus className="w-4 h-4" aria-hidden="true" />
                     </div>
-                    <div className="flex flex-col items-start">
-                      <span className="text-sm font-semibold">Bus</span>
-                      <span className="text-[10px] opacity-60">RedBus / Local Travel</span>
+                    <div className="flex flex-col items-start text-left">
+                      <span className="text-sm font-semibold text-[#f4f2ee]">Bus</span>
+                      <span className="text-[11px] text-[#ebe1d7]/55">RedBus / Local Travel</span>
                     </div>
-                    <ExternalLink className="w-3 h-3 opacity-40 ml-auto" />
+                    <ExternalLink className="w-3.5 h-3.5 opacity-50 ml-auto" aria-hidden="true" />
                   </Button>
                 </div>
-              </div>
-
+              </Card>
             </div>
-          </div>
+          </aside>
 
           {/* ── Right Main Panel ── */}
-          <div className="w-full lg:w-2/3 flex flex-col gap-8">
-
-            {/* Tab Switcher */}
-            <div className="grid grid-cols-4 gap-2 bg-white dark:bg-midnight/50 p-1.5 sm:p-2 rounded-2xl border border-ivory/20 shadow-sm">
+          <div className="w-full lg:w-2/3 flex flex-col gap-6 sm:gap-8">
+            <div
+              role="tablist"
+              aria-label="Trip sections"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#121215] p-1.5 rounded-2xl border border-white/10"
+            >
               {[
                 { id: "itinerary", label: "Itinerary" },
                 { id: "guide", label: "✨ Guide" },
                 { id: "restaurants", label: "🍽️ Restaurants" },
                 { id: "budget", label: "💰 Budget" },
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={`w-full min-w-0 py-2 sm:py-2.5 px-1 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center overflow-hidden ${activeTab === tab.id ? "bg-amber text-white shadow-md" : "hover:bg-amber/10 text-midnight/60 dark:text-ivory/60"}`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              ].map((tab) => {
+                const selected = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveTab(tab.id as any)}
+                    className={`w-full min-h-11 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center cursor-pointer ${
+                      selected
+                        ? "bg-[#FF8C42] text-[#0b0b0c] shadow-md"
+                        : "hover:bg-white/5 text-[#ebe1d7]/65 hover:text-[#ebe1d7]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* ── ITINERARY TAB ── */}
             {activeTab === "itinerary" && (
               <>
-                {/* Trip Overview */}
-                <div className="bg-white dark:bg-midnight/50 rounded-3xl border border-ivory/20 p-8 shadow-sm">
-                  <h3 className="text-xl font-bold font-display mb-3">Trip Overview</h3>
-                  <p className="text-midnight/80 dark:text-ivory/80 leading-relaxed mb-6">{currentItinerary.summary}</p>
+                <Card className="p-6 sm:p-8">
+                  <h2 className="text-xl font-bold text-[#f4f2ee] mb-3">Trip Overview</h2>
+                  <p className="text-[#ebe1d7]/80 leading-relaxed mb-6">{currentItinerary.summary}</p>
                   <div className="grid md:grid-cols-2 gap-6">
                     <div>
-                      <h4 className="font-semibold text-amber mb-2 text-sm uppercase tracking-wider">Highlights</h4>
-                      <ul className="list-disc list-inside text-sm text-midnight/70 dark:text-ivory/70 space-y-1">
-                        {currentItinerary.highlights?.map((h: string, i: number) => <li key={i}>{h}</li>)}
+                      <h3 className="font-semibold text-[#FF8C42] mb-2 text-xs font-mono uppercase tracking-wider">
+                        Highlights
+                      </h3>
+                      <ul className="list-disc list-inside text-sm text-[#ebe1d7]/75 space-y-1.5">
+                        {currentItinerary.highlights?.map((h: string, i: number) => (
+                          <li key={i}>{h}</li>
+                        ))}
                       </ul>
                     </div>
                     <div>
-                      <h4 className="font-semibold text-amber mb-2 text-sm uppercase tracking-wider">Packing Essentials</h4>
-                      <ul className="list-disc list-inside text-sm text-midnight/70 dark:text-ivory/70 space-y-1">
-                        {currentItinerary.packingEssentials?.map((p: string, i: number) => <li key={i}>{p}</li>)}
+                      <h3 className="font-semibold text-[#FF8C42] mb-2 text-xs font-mono uppercase tracking-wider">
+                        Packing Essentials
+                      </h3>
+                      <ul className="list-disc list-inside text-sm text-[#ebe1d7]/75 space-y-1.5">
+                        {currentItinerary.packingEssentials?.map((p: string, i: number) => (
+                          <li key={i}>{p}</li>
+                        ))}
                       </ul>
                     </div>
                   </div>
-                </div>
+                </Card>
 
-
-
-                {/* Day-by-Day Timeline */}
                 {currentItinerary.days?.map((day: any) => (
-                  <div key={day.dayNumber} className="bg-white dark:bg-midnight/50 rounded-3xl border border-amber/10 shadow-xl overflow-hidden">
-                    <div className="bg-gradient-to-r from-amber to-coral p-6 text-white flex justify-between items-start">
+                  <section
+                    key={day.dayNumber}
+                    className="bg-[#121215] rounded-3xl border border-white/10 shadow-xl overflow-hidden"
+                  >
+                    <div className="bg-[#FF8C42] p-5 sm:p-6 text-[#0b0b0c] flex flex-wrap gap-3 justify-between items-start">
                       <div>
-                        <h2 className="text-2xl font-display font-bold">Day {day.dayNumber} — {day.theme}</h2>
-                        {day.weatherNote && <p className="opacity-90 text-sm mt-1">{day.weatherNote}</p>}
+                        <h2 className="text-xl sm:text-2xl font-bold">
+                          Day {day.dayNumber} — {day.theme}
+                        </h2>
+                        {day.weatherNote && (
+                          <p className="text-[#0b0b0c]/85 font-medium text-sm mt-1">
+                            {day.weatherNote}
+                          </p>
+                        )}
                       </div>
                       <button
+                        type="button"
                         onClick={() => handleRegenerateDay(day.dayNumber, day.theme)}
                         disabled={regeneratingDay === day.dayNumber}
-                        className="flex items-center gap-1.5 text-xs font-semibold bg-white/20 hover:bg-white/30 transition-colors px-3 py-1.5 rounded-full disabled:opacity-50"
+                        className="min-h-10 inline-flex items-center gap-1.5 text-xs font-bold bg-[#0b0b0c]/15 hover:bg-[#0b0b0c]/25 text-[#0b0b0c] transition-colors px-3.5 py-2 rounded-full disabled:opacity-50 cursor-pointer"
                         title="Generate a different plan for this day"
                       >
-                        <RefreshCw className={`w-3.5 h-3.5 ${regeneratingDay === day.dayNumber ? "animate-spin" : ""}`} />
+                        <RefreshCw
+                          className={`w-3.5 h-3.5 ${
+                            regeneratingDay === day.dayNumber ? "animate-spin" : ""
+                          }`}
+                          aria-hidden="true"
+                        />
                         {regeneratingDay === day.dayNumber ? "Regenerating..." : "Regenerate Day"}
                       </button>
                     </div>
 
-                    {/* Meal Plan for the Day */}
                     {day.meals && (
-                      <div className="px-6 pt-6 grid grid-cols-3 gap-3">
+                      <div className="px-5 sm:px-6 pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {[
-                          { label: "Breakfast", key: "breakfast", icon: <Coffee className="w-4 h-4" /> },
-                          { label: "Lunch", key: "lunch", icon: <UtensilsCrossed className="w-4 h-4" /> },
-                          { label: "Dinner", key: "dinner", icon: <Moon className="w-4 h-4" /> },
-                        ].map(meal => (
-                          <div key={meal.key} className="bg-ivory/50 dark:bg-midnight/30 p-3 rounded-xl border border-ivory/30 text-xs">
-                            <div className="flex items-center gap-1.5 text-amber font-semibold mb-1">
+                          { label: "Breakfast", key: "breakfast", icon: <Coffee className="w-4 h-4" aria-hidden="true" /> },
+                          { label: "Lunch", key: "lunch", icon: <UtensilsCrossed className="w-4 h-4" aria-hidden="true" /> },
+                          { label: "Dinner", key: "dinner", icon: <Moon className="w-4 h-4" aria-hidden="true" /> },
+                        ].map((meal) => (
+                          <div
+                            key={meal.key}
+                            className="bg-[#0b0b0c] p-3.5 rounded-xl border border-white/10 text-xs"
+                          >
+                            <div className="flex items-center gap-1.5 text-[#FF8C42] font-semibold mb-1">
                               {meal.icon} {meal.label}
                             </div>
-                            <p className="text-midnight/80 dark:text-ivory/80 font-medium leading-snug">{day.meals[meal.key]?.suggestion}</p>
-                            <p className="text-midnight/40 dark:text-ivory/40 mt-1">{day.meals[meal.key]?.estimatedCost}</p>
+                            <p className="text-[#ebe1d7]/85 font-medium leading-snug">
+                              {day.meals[meal.key]?.suggestion}
+                            </p>
+                            <p className="text-[#ebe1d7]/50 mt-1">
+                              {day.meals[meal.key]?.estimatedCost}
+                            </p>
                           </div>
                         ))}
                       </div>
                     )}
 
-                    <div className="p-6 lg:p-8 flex flex-col gap-8">
+                    <div className="p-5 sm:p-8 flex flex-col gap-6">
                       {day.activities?.map((act: any, index: number) => (
                         <motion.div
                           key={act.id || index}
@@ -388,141 +550,192 @@ function TripPageContent() {
                           onHoverEnd={() => setActiveId(undefined)}
                         >
                           {index !== day.activities.length - 1 && (
-                            <div className="absolute left-[11px] top-8 bottom-[-32px] w-[2px] bg-amber/20" />
+                            <div className="absolute left-[11px] top-8 bottom-[-24px] w-[2px] bg-[#FF8C42]/25" />
                           )}
-                          <div className="absolute left-0 top-1.5 w-6 h-6 rounded-full border-4 border-white dark:border-[#0A0F1C] bg-amber shadow-sm z-10" />
+                          <div className="absolute left-0 top-1.5 w-6 h-6 rounded-full border-4 border-[#121215] bg-[#FF8C42] shadow-sm z-10" />
 
-                          <div className={`p-5 rounded-2xl border transition-all ${activeId === act.id ? 'border-amber shadow-md bg-amber/5' : 'border-ivory/20 bg-ivory/10 hover:border-amber/50'}`}>
-                            <div className="flex justify-between items-start mb-2">
-                              <h3 className="font-semibold text-lg font-display">{act.name}</h3>
-                              <div className="flex items-center gap-2 shrink-0 ml-2">
-                                <span className="text-amber font-bold text-sm bg-amber/10 px-2 py-1 rounded-md">{act.time}</span>
+                          <div
+                            className={`p-5 rounded-2xl border transition-all ${
+                              activeId === act.id
+                                ? "border-[#FF8C42] bg-[#FF8C42]/8"
+                                : "border-white/10 bg-[#0b0b0c] hover:border-[#FF8C42]/45"
+                            }`}
+                          >
+                            <div className="flex justify-between items-start gap-2 mb-2">
+                              <h3 className="font-semibold text-lg text-[#f4f2ee]">{act.name}</h3>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className="text-[#FF8C42] font-mono font-bold text-xs sm:text-sm bg-[#FF8C42]/12 px-2.5 py-1 rounded-md">
+                                  {act.time}
+                                </span>
                                 <button
+                                  type="button"
+                                  aria-label={`Remove ${act.name} from Day ${day.dayNumber}`}
                                   onClick={() => deleteActivity(day.dayNumber, act.id)}
-                                  className="p-1 rounded-md hover:bg-red-500/10 text-midnight/40 dark:text-ivory/40 hover:text-red-500 transition-colors"
+                                  className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-lg hover:bg-[#D1495B]/15 text-[#ebe1d7]/45 hover:text-[#D1495B] transition-colors cursor-pointer"
                                   title="Delete from itinerary"
                                 >
-                                  <Trash2 className="w-4 h-4" />
+                                  <Trash2 className="w-4 h-4" aria-hidden="true" />
                                 </button>
                               </div>
                             </div>
-                            <div className="flex flex-wrap items-center gap-4 text-xs text-midnight/60 dark:text-ivory/60 mb-4">
-                              <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {act.location}</span>
-                              {act.duration && (
-                                <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {act.duration}</span>
-                              )}
-                              <span className="flex items-center gap-1 uppercase tracking-widest">{act.category}</span>
-                              <span className="flex items-center gap-1 font-semibold text-green-500">
-                                {typeof act.estimatedCost === 'object'
-                                  ? (act.estimatedCost.note || (act.estimatedCost.amount === 0 ? "Free" : `${act.estimatedCost.currency || ""} ${act.estimatedCost.amount}`))
-                                  : (act.estimatedCost || "Free")}
+
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#ebe1d7]/65 mb-3">
+                              <span className="flex items-center gap-1">
+                                <MapPin className="w-3.5 h-3.5 text-[#FF8C42]" aria-hidden="true" />{" "}
+                                {act.location}
                               </span>
-                              {act.bookingRequired && (
-                                <span className="px-2 py-0.5 rounded-full bg-amber/10 text-amber border border-amber/20 text-[10px] font-semibold">
-                                  Booking recommended
+                              {act.duration && (
+                                <span className="flex items-center gap-1">
+                                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />{" "}
+                                  {act.duration}
                                 </span>
                               )}
+                              <span className="uppercase tracking-widest font-mono">
+                                {act.category}
+                              </span>
+                              <span className="font-semibold text-[#3ECF8E]">
+                                {typeof act.estimatedCost === "object"
+                                  ? act.estimatedCost.note ||
+                                    (act.estimatedCost.amount === 0
+                                      ? "Free"
+                                      : `${act.estimatedCost.currency || ""} ${act.estimatedCost.amount}`)
+                                  : act.estimatedCost || "Free"}
+                              </span>
+                              {act.bookingRequired && (
+                                <Badge variant="amber">Booking recommended</Badge>
+                              )}
                             </div>
-                            <p className="text-sm leading-relaxed text-midnight/80 dark:text-ivory/80">{act.description}</p>
+
+                            <p className="text-sm leading-relaxed text-[#ebe1d7]/85">
+                              {act.description}
+                            </p>
+
                             {act.tips && (
-                              <p className="mt-3 text-xs text-amber/90 bg-amber/5 border border-amber/15 rounded-xl px-3 py-2 leading-relaxed">
-                                💡 <span className="font-semibold">Tip:</span> {act.tips}
+                              <p className="mt-3 text-xs text-[#D9A74A] bg-[#FF8C42]/8 border border-[#FF8C42]/20 rounded-xl px-3.5 py-2.5 leading-relaxed">
+                                <span className="font-semibold">💡 Tip:</span> {act.tips}
                               </p>
                             )}
-                            {index !== day.activities.length - 1 && act.transportToNext?.mode && act.transportToNext?.duration && (
-                              <div className="mt-3 pt-2.5 border-t border-ivory/10 flex flex-wrap items-center gap-2 text-[11px] text-midnight/50 dark:text-ivory/50">
-                                <span className="font-semibold text-cyan-400">Next stop:</span>
-                                <span>{act.transportToNext.mode} ({act.transportToNext.duration}{act.transportToNext.cost && act.transportToNext.cost !== "0" ? ` · ${act.transportToNext.cost}` : ""})</span>
-                                {act.transportToNext.instructions && (
-                                  <span className="opacity-80">— {act.transportToNext.instructions}</span>
-                                )}
-                              </div>
-                            )}
+
+                            {index !== day.activities.length - 1 &&
+                              act.transportToNext?.mode &&
+                              act.transportToNext?.duration && (
+                                <div className="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-2 text-xs text-[#ebe1d7]/65">
+                                  <span className="font-semibold text-[#2AB39A]">Next stop:</span>
+                                  <span>
+                                    {act.transportToNext.mode} ({act.transportToNext.duration}
+                                    {act.transportToNext.cost && act.transportToNext.cost !== "0"
+                                      ? ` · ${act.transportToNext.cost}`
+                                      : ""}
+                                    )
+                                  </span>
+                                  {act.transportToNext.instructions && (
+                                    <span className="text-[#ebe1d7]/55">
+                                      — {act.transportToNext.instructions}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
                           </div>
                         </motion.div>
                       ))}
                     </div>
-                  </div>
+                  </section>
                 ))}
               </>
             )}
 
-            {/* ── GUIDE TAB ── */}
             {activeTab === "guide" && (
               <div className="flex flex-col gap-6">
-                {/* What it's Famous For */}
-                {currentItinerary.famousFor && currentItinerary.famousFor.length > 0 && (
-                  <div className="bg-white dark:bg-midnight/50 rounded-3xl border border-ivory/20 p-8 shadow-sm">
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-amber mb-4 flex items-center gap-2">
-                      🔥 What it's Famous For
-                    </h3>
+                {currentItinerary.famousFor?.length > 0 && (
+                  <Card className="p-6 sm:p-8">
+                    <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-[#FF8C42] mb-4">
+                      🔥 What it&apos;s Famous For
+                    </h2>
                     <div className="flex flex-wrap gap-2.5">
                       {currentItinerary.famousFor.map((item: string, i: number) => (
-                        <span key={i} className="px-4 py-2 rounded-full text-xs font-semibold bg-amber/10 text-amber border border-amber/20 shadow-sm hover:scale-[1.02] transition-transform">
+                        <Badge key={i} className="px-4 py-2 text-xs">
                           {item}
-                        </span>
+                        </Badge>
                       ))}
                     </div>
-                  </div>
+                  </Card>
                 )}
 
-                {/* Recommended Experiences & Sights */}
-                {currentItinerary.mustSeeAttractions && currentItinerary.mustSeeAttractions.length > 0 && (
-                  <div className="bg-white dark:bg-midnight/50 rounded-3xl border border-ivory/20 p-8 shadow-sm">
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-amber mb-6 flex items-center gap-2">
-                      🌟 Recommended Experiences & Sights
-                    </h3>
-                    <div className="grid sm:grid-cols-2 gap-6">
+                {currentItinerary.mustSeeAttractions?.length > 0 && (
+                  <Card className="p-6 sm:p-8">
+                    <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-[#FF8C42] mb-6">
+                      🌟 Recommended Experiences &amp; Sights
+                    </h2>
+                    <div className="grid sm:grid-cols-2 gap-5">
                       {currentItinerary.mustSeeAttractions.map((att: any, i: number) => {
                         const isDropdownOpen = addingAttractionIdx === i;
                         return (
-                          <div key={i} className="p-6 bg-ivory/5 dark:bg-midnight/30 rounded-2xl border border-ivory/20 flex flex-col gap-3 hover:border-amber/40 hover:shadow-md transition-all relative">
+                          <div
+                            key={i}
+                            className="p-5 bg-[#0b0b0c] rounded-2xl border border-white/10 flex flex-col gap-3 hover:border-[#FF8C42]/45 transition-all relative"
+                          >
                             <div>
-                              <h4 className="font-bold text-base text-midnight dark:text-white flex items-center gap-2 mb-2">
+                              <h3 className="font-bold text-base text-[#f4f2ee] flex items-center gap-2 mb-2">
                                 📍 {att.name}
-                              </h4>
-                              <p className="text-xs text-midnight/70 dark:text-ivory/70 leading-relaxed mb-3">{att.description}</p>
+                              </h3>
+                              <p className="text-xs text-[#ebe1d7]/70 leading-relaxed mb-3">
+                                {att.description}
+                              </p>
                               {att.whyRecommend && (
-                                <p className="text-[11px] italic text-amber bg-amber/5 px-3 py-2 rounded-xl border border-amber/10 leading-relaxed">
-                                  💡 <span className="font-semibold not-italic">Why recommend: </span>{att.whyRecommend}
+                                <p className="text-[11px] text-[#D9A74A] bg-[#FF8C42]/8 px-3 py-2 rounded-xl border border-[#FF8C42]/15 leading-relaxed">
+                                  <span className="font-semibold">💡 Why recommend: </span>
+                                  {att.whyRecommend}
                                 </p>
                               )}
                             </div>
 
-                            <div className="mt-auto pt-3 border-t border-ivory/10 flex justify-end items-center gap-4 relative">
-                              {/* Add to Itinerary Dropdown */}
+                            <div className="mt-auto pt-3 border-t border-white/10 flex justify-end items-center relative">
                               <div className="relative">
                                 <button
-                                  onClick={() => setAddingAttractionIdx(isDropdownOpen ? null : i)}
-                                  className="text-xs font-bold bg-amber hover:bg-amber/90 text-white px-3.5 py-1.5 rounded-lg transition-colors flex items-center gap-1"
+                                  type="button"
+                                  aria-expanded={isDropdownOpen}
+                                  onClick={() =>
+                                    setAddingAttractionIdx(isDropdownOpen ? null : i)
+                                  }
+                                  className="min-h-10 text-xs font-bold bg-[#FF8C42] hover:bg-[#e57c38] text-[#0b0b0c] px-4 py-2 rounded-xl transition-colors cursor-pointer"
                                 >
                                   Add to Itinerary
                                 </button>
                                 {isDropdownOpen && (
-                                  <div className="absolute right-0 bottom-full mb-2 w-48 bg-white dark:bg-midnight border border-ivory/20 rounded-xl shadow-2xl p-2 z-50 flex flex-col gap-1">
-                                    <p className="text-[10px] uppercase tracking-wider text-midnight/40 dark:text-ivory/40 font-bold px-2 py-1 border-b border-ivory/10">Select day</p>
-                                    {Array.from({ length: currentItinerary.user_duration || 3 }).map((_, dayIdx) => {
+                                  <div className="absolute right-0 bottom-full mb-2 w-48 bg-[#121215] border border-white/15 rounded-xl shadow-2xl p-2 z-50 flex flex-col gap-1">
+                                    <p className="text-[10px] uppercase tracking-wider text-[#ebe1d7]/50 font-bold px-2 py-1 border-b border-white/10">
+                                      Select day
+                                    </p>
+                                    {Array.from({
+                                      length: currentItinerary.user_duration || 3,
+                                    }).map((_, dayIdx) => {
                                       const dNum = dayIdx + 1;
                                       return (
                                         <button
                                           key={dNum}
+                                          type="button"
                                           onClick={() => {
                                             const newAct = {
                                               id: `att_added_${Date.now()}_${i}`,
-                                              time: "10:00 AM", // default time
+                                              time: "10:00 AM",
                                               name: att.name,
                                               location: att.name,
-                                              coordinates: att.coordinates || currentItinerary.destinationCoordinates,
+                                              coordinates:
+                                                att.coordinates ||
+                                                currentItinerary.destinationCoordinates,
                                               description: att.description,
                                               estimatedCost: "Free",
                                               category: "culture",
-                                              transportToNext: { mode: "Walk", duration: "10 min" }
+                                              transportToNext: {
+                                                mode: "Walk",
+                                                duration: "10 min",
+                                              },
                                             };
                                             addActivity(dNum, newAct);
                                             setAddingAttractionIdx(null);
-                                            alert(`Added "${att.name}" to Day ${dNum}!`);
+                                            toast.success(`Added "${att.name}" to Day ${dNum}!`);
                                           }}
-                                          className="text-left text-xs font-semibold px-3 py-2 rounded-lg hover:bg-amber/10 hover:text-amber text-midnight/80 dark:text-ivory/80 transition-colors"
+                                          className="min-h-10 text-left text-xs font-semibold px-3 py-2 rounded-lg hover:bg-[#FF8C42]/15 hover:text-[#FF8C42] text-[#ebe1d7]/85 transition-colors cursor-pointer"
                                         >
                                           Day {dNum}
                                         </button>
@@ -536,49 +749,60 @@ function TripPageContent() {
                         );
                       })}
                     </div>
-                  </div>
+                  </Card>
                 )}
               </div>
             )}
 
-            {/* ── RESTAURANTS TAB ── */}
             {activeTab === "restaurants" && (
-              <div className="flex flex-col gap-6">
-                <div className="bg-white dark:bg-midnight/50 rounded-3xl border border-ivory/20 shadow-sm overflow-hidden">
-                  <div className="bg-gradient-to-r from-amber/20 to-coral/10 p-5 flex items-center gap-3 border-b border-ivory/20">
-                    <div className="text-amber"><UtensilsCrossed className="w-5 h-5" /></div>
-                    <h3 className="text-xl font-display font-bold">Recommended Spots</h3>
-                  </div>
-                  <div className="p-6 flex flex-col gap-4">
-                    {restaurants.length > 0 ? (
-                      restaurants.map((r: any, i: number) => (
-                        <div key={i} className="flex items-start justify-between gap-4 p-4 bg-ivory/40 dark:bg-midnight/30 rounded-xl border border-ivory/20 hover:border-amber/30 transition-colors">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-1 flex-wrap">
-                              <h4 className="font-semibold font-display">{r.name}</h4>
-                              <span className={`text-sm font-bold ${getPriceColor(r.priceRange)}`}>{r.priceRange}</span>
-                              <Badge>{r.cuisine}</Badge>
-                            </div>
-                            <p className="text-xs text-midnight/40 dark:text-ivory/40 flex items-center gap-1"><MapPin className="w-3 h-3" /> {r.location}</p>
+              <div className="bg-[#121215] rounded-3xl border border-white/10 overflow-hidden">
+                <div className="bg-[#18181c] p-5 flex items-center gap-3 border-b border-white/10">
+                  <UtensilsCrossed className="w-5 h-5 text-[#FF8C42]" aria-hidden="true" />
+                  <h2 className="text-xl font-bold text-[#f4f2ee]">Recommended Spots</h2>
+                </div>
+                <div className="p-6 flex flex-col gap-3">
+                  {restaurants.length > 0 ? (
+                    restaurants.map((r: any, i: number) => (
+                      <div
+                        key={i}
+                        className="flex items-start justify-between gap-4 p-4 bg-[#0b0b0c] rounded-2xl border border-white/10 hover:border-[#FF8C42]/35 transition-colors"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-3 mb-1 flex-wrap">
+                            <h3 className="font-semibold text-[#f4f2ee]">{r.name}</h3>
+                            <span className={`text-sm font-bold ${getPriceColor(r.priceRange)}`}>
+                              {r.priceRange}
+                            </span>
+                            <Badge>{r.cuisine}</Badge>
                           </div>
+                          <p className="text-xs text-[#ebe1d7]/55 flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />{" "}
+                            {r.location}
+                          </p>
                         </div>
-                      ))
-                    ) : (
-                      <p className="text-sm text-midnight/40 dark:text-ivory/40 py-4 text-center">No recommendations available.</p>
-                    )}
-                  </div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-[#ebe1d7]/55 py-6 text-center">
+                      No restaurant recommendations available.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
 
-            {/* ── BUDGET TAB ── */}
             {activeTab === "budget" && cost && (
               <div className="flex flex-col gap-6">
-                {/* Total Cost Card */}
-                <div className="bg-gradient-to-br from-amber to-coral p-8 rounded-3xl text-white shadow-xl">
-                  <p className="text-sm font-semibold uppercase tracking-wider opacity-80 mb-2">Total Estimated Trip Cost</p>
-                  <p className="text-5xl font-display font-bold mb-1">{sym}{cost.min.toLocaleString()} – {sym}{cost.max.toLocaleString()}</p>
-                  <p className="opacity-80 text-sm">
+                <div className="bg-[#FF8C42] p-7 sm:p-8 rounded-3xl text-[#0b0b0c] shadow-xl">
+                  <p className="text-xs font-mono font-bold uppercase tracking-wider opacity-80 mb-2">
+                    Total Estimated Trip Cost
+                  </p>
+                  <p className="text-3xl sm:text-5xl font-bold mb-1">
+                    {sym}
+                    {cost.min.toLocaleString()} – {sym}
+                    {cost.max.toLocaleString()}
+                  </p>
+                  <p className="font-medium text-sm opacity-85">
                     {currCode}
                     {typeof perDayMin === "number" && typeof perDayMax === "number"
                       ? ` · ~${sym}${perDayMin.toLocaleString()}–${sym}${perDayMax.toLocaleString()} per day`
@@ -586,57 +810,58 @@ function TripPageContent() {
                   </p>
                 </div>
 
-                {/* Breakdown */}
-                <div className="bg-white dark:bg-midnight/50 rounded-3xl border border-ivory/20 p-8 shadow-sm">
-                  <h3 className="font-display font-bold text-xl mb-6">Cost Breakdown</h3>
+                <Card className="p-6 sm:p-8">
+                  <h2 className="font-bold text-xl text-[#f4f2ee] mb-6">Cost Breakdown</h2>
                   <div className="space-y-5">
-                    {cost.breakdown && Object.entries(cost.breakdown).map(([key, val]: [string, any]) => {
-                      const total = cost.max;
-                      const pct = Math.round((val / total) * 100);
-                      return (
-                        <div key={key}>
-                          <div className="flex justify-between text-sm mb-2">
-                            <span className="capitalize font-medium">{key}</span>
-                            <span className="font-bold text-amber">{sym}{typeof val === 'number' ? val.toLocaleString() : val} <span className="text-midnight/40 dark:text-ivory/40 font-normal">({pct}%)</span></span>
+                    {cost.breakdown &&
+                      Object.entries(cost.breakdown).map(([key, val]: [string, any]) => {
+                        const total = Math.max(1, cost.max || 1);
+                        const pct = Math.round((val / total) * 100);
+                        return (
+                          <div key={key}>
+                            <div className="flex justify-between text-sm mb-2">
+                              <span className="capitalize font-medium text-[#ebe1d7]">{key}</span>
+                              <span className="font-bold text-[#FF8C42]">
+                                {sym}
+                                {typeof val === "number" ? val.toLocaleString() : val}{" "}
+                                <span className="text-[#ebe1d7]/50 font-normal">({pct}%)</span>
+                              </span>
+                            </div>
+                            <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                              <motion.div
+                                className="h-full bg-[#FF8C42] rounded-full"
+                                initial={{ width: 0 }}
+                                animate={{ width: `${pct}%` }}
+                                transition={{ duration: 0.7, delay: 0.1 }}
+                              />
+                            </div>
                           </div>
-                          <div className="h-2 bg-amber/10 rounded-full overflow-hidden">
-                            <motion.div
-                              className="h-full bg-gradient-to-r from-amber to-coral rounded-full"
-                              initial={{ width: 0 }}
-                              animate={{ width: `${pct}%` }}
-                              transition={{ duration: 0.8, delay: 0.1 }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
                   </div>
-                </div>
+                </Card>
 
-                {/* Budget Tips */}
                 {cost.budgetTips?.length > 0 && (
-                  <div className="bg-white dark:bg-midnight/50 rounded-3xl border border-ivory/20 p-8 shadow-sm">
-                    <h3 className="font-display font-bold text-xl mb-4">Money-Saving Tips</h3>
+                  <Card className="p-6 sm:p-8">
+                    <h2 className="font-bold text-xl text-[#f4f2ee] mb-4">Money-Saving Tips</h2>
                     <ul className="space-y-3">
                       {cost.budgetTips.map((tip: string, i: number) => (
-                        <li key={i} className="flex gap-3 text-sm text-midnight/80 dark:text-ivory/80">
-                          <span className="text-amber shrink-0">💡</span>
-                          {tip}
+                        <li key={i} className="flex gap-3 text-sm text-[#ebe1d7]/80">
+                          <span className="text-[#FF8C42] shrink-0" aria-hidden="true">
+                            💡
+                          </span>
+                          <span>{tip}</span>
                         </li>
                       ))}
                     </ul>
-                  </div>
+                  </Card>
                 )}
               </div>
             )}
-
           </div>
         </div>
+      </Container>
 
-      </div>
-
-
-      {/* ── Travel Mode Overlay (plugin — renders on top of everything) ── */}
       {travelModeActive && (
         <TravelModeOverlay
           itinerary={currentItinerary}
@@ -644,7 +869,6 @@ function TripPageContent() {
           onClose={() => setTravelModeActive(false)}
         />
       )}
-
     </div>
   );
 }

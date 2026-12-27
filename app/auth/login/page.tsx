@@ -13,7 +13,7 @@ import { toast } from "@/store/toastStore";
 function getSafeRedirectUrl(): string {
   if (typeof window === "undefined") return "/";
   const raw = new URLSearchParams(window.location.search).get("redirect_url");
-  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
+  return raw && raw.startsWith("/") && !/^\/[\\/]/.test(raw) ? raw : "/";
 }
 
 export default function LoginPage() {
@@ -260,19 +260,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#050A18] text-[#E8F0FF] flex flex-col items-center justify-center font-body relative overflow-y-auto py-10 px-4 md:px-6">
-      {/* Ambient background */}
-      <div className="absolute top-[-20%] left-[-20%] w-[500px] h-[500px] bg-[#FF8C42]/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-20%] w-[500px] h-[500px] bg-[#7B2FBE]/5 rounded-full blur-[120px] pointer-events-none" />
-
+    <div className="min-h-[100dvh] bg-[#0b0b0c] text-[#ebe1d7] flex flex-col items-center justify-center font-body relative overflow-y-auto py-10 px-4 md:px-6">
       {/* Grid Pattern */}
-      <div className="grid-bg absolute inset-0 z-0 pointer-events-none opacity-20" />
+      <div className="grid-bg absolute inset-0 z-0 pointer-events-none opacity-25" />
 
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md plannora-glass border border-cyan-500/10 shadow-2xl rounded-2xl md:rounded-3xl p-5 sm:p-6 md:p-8 lg:p-10 relative z-10"
+        className="w-full max-w-md plannora-glass border border-white/10 shadow-2xl rounded-2xl md:rounded-3xl p-5 sm:p-6 md:p-8 lg:p-10 relative z-10"
       >
         {/* Brand Logo & Name */}
         <div className="flex justify-center mb-6">
@@ -282,20 +278,11 @@ export default function LoginPage() {
               whileHover={{ scale: 1.03 }}
               transition={{ type: "spring", stiffness: 400, damping: 20 }}
             >
-              <div className="relative">
-                <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/5 border border-cyan-500/20 p-1.5 shadow-xl">
-                  <img src="/plannora-logo.png" alt="Plannora Logo" className="w-full h-full object-contain" />
-                </div>
-                <div
-                  className="absolute inset-0 rounded-xl"
-                  style={{
-                    boxShadow: "0 0 12px rgba(0,245,255,0.3)",
-                    animation: "pulseRing 2s ease-out infinite",
-                  }}
-                />
+              <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/5 border border-white/15 p-1.5 shadow-xl">
+                <img src="/plannora-logo.png" alt="Plannora Logo" className="w-full h-full object-contain" />
               </div>
               <span className="font-display font-bold text-2xl tracking-tight text-white">
-                Plan<span style={{ color: "#00F5FF" }} className="neon-text">nora</span>
+                Plan<span style={{ color: "#FF8C42" }}>nora</span>
               </span>
             </motion.div>
           </Link>
@@ -305,11 +292,11 @@ export default function LoginPage() {
           <div>
             {/* Headings for Verification */}
             <div className="text-center mb-8">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#00F5FF]/10 text-[#00F5FF] mb-3">
-                <ShieldCheck className="w-6 h-6" />
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#FF8C42]/15 text-[#FF8C42] mb-3">
+                <ShieldCheck className="w-6 h-6" aria-hidden="true" />
               </div>
               <h1 className="text-2xl font-display font-semibold text-white tracking-tight mb-2">Device Verification</h1>
-              <p className="text-sm text-[#E8F0FF]/60 font-body leading-relaxed">
+              <p className="text-sm text-[#ebe1d7]/65 font-body leading-relaxed">
                 We sent a 6-digit code to <span className="font-semibold text-white">{email}</span>. Enter it below to complete sign in.
               </p>
             </div>
@@ -318,7 +305,7 @@ export default function LoginPage() {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mb-6 p-4 rounded-xl bg-[#FF4D6D]/10 border border-[#FF4D6D]/20 flex items-center gap-3 text-[#FF4D6D] text-sm font-medium"
+                className="mb-6 p-4 rounded-xl bg-[#D1495B]/10 border border-[#D1495B]/25 flex items-center gap-3 text-[#D1495B] text-sm font-medium"
               >
                 <AlertCircle className="w-5 h-5 shrink-0" />
                 <p>{error}</p>
@@ -336,10 +323,11 @@ export default function LoginPage() {
                     inputMode="numeric"
                     maxLength={1}
                     value={digit}
+                    aria-label={`Verification digit ${index + 1}`}
                     onChange={(e) => handleOtpChange(e.target.value, index)}
                     onKeyDown={(e) => handleOtpKeyDown(e, index)}
                     onPaste={handleOtpPaste}
-                    className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold text-white bg-[#050A18]/60 border border-cyan-500/20 rounded-xl focus:outline-none focus:border-[#00F5FF] focus:ring-1 focus:ring-[#00F5FF] transition-all"
+                    className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold text-white bg-[#0b0b0c] border border-white/15 rounded-xl focus:outline-none focus:border-[#FF8C42] focus:ring-1 focus:ring-[#FF8C42] transition-all"
                   />
                 ))}
               </div>
@@ -347,7 +335,7 @@ export default function LoginPage() {
               <Button
                 type="submit"
                 disabled={loading || otp.join("").length !== 6}
-                className="w-full h-12 bg-gradient-to-r from-[#FF8C42] to-[#7B2FBE] hover:from-[#FF8C42]/90 hover:to-[#7B2FBE]/90 text-white font-semibold text-base shadow-[0_4px_20px_rgba(255,140,66,0.2)] rounded-xl relative overflow-hidden transition-all duration-300 disabled:opacity-50"
+                className="w-full h-12 bg-[#FF8C42] hover:bg-[#e57c38] text-[#0b0b0c] font-semibold text-base rounded-xl relative overflow-hidden transition-colors disabled:opacity-50"
               >
                 {loading ? (
                   <span className="flex items-center gap-2 justify-center">
@@ -370,10 +358,10 @@ export default function LoginPage() {
                 type="button"
                 onClick={handleResendCode}
                 disabled={resending || resendTimer > 0}
-                className={`flex items-center gap-2 text-sm font-semibold transition-colors ${
+                    className={`flex items-center gap-2 text-sm font-semibold transition-colors ${
                   resendTimer > 0
-                    ? "text-[#E8F0FF]/30 cursor-not-allowed"
-                    : "text-[#00F5FF] hover:text-[#00F5FF]/80 cursor-pointer"
+                    ? "text-[#ebe1d7]/35 cursor-not-allowed"
+                    : "text-[#FF8C42] hover:text-[#e57c38] cursor-pointer"
                 }`}
               >
                 <RefreshCw className={`w-4 h-4 ${resending ? "animate-spin" : ""}`} />
@@ -387,7 +375,7 @@ export default function LoginPage() {
                   setError(null);
                   setOtp(["", "", "", "", "", ""]);
                 }}
-                className="text-xs text-[#E8F0FF]/50 hover:text-white transition-colors"
+                className="text-xs text-[#ebe1d7]/55 hover:text-white transition-colors"
               >
                 ← Back to email and password login
               </button>
@@ -398,14 +386,14 @@ export default function LoginPage() {
             {/* Headings */}
             <div className="text-center mb-8">
               <h1 className="text-3xl font-display font-semibold text-white tracking-tight mb-2">Welcome Back</h1>
-              <p className="text-sm text-[#E8F0FF]/60 font-body">Your ultimate AI-powered travel itinerary companion.</p>
+              <p className="text-sm text-[#ebe1d7]/65 font-body">Your ultimate AI-powered travel itinerary companion.</p>
             </div>
 
             {error && (
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mb-6 p-4 rounded-xl bg-[#FF4D6D]/10 border border-[#FF4D6D]/20 flex items-center gap-3 text-[#FF4D6D] text-sm font-medium"
+                className="mb-6 p-4 rounded-xl bg-[#D1495B]/10 border border-[#D1495B]/25 flex items-center gap-3 text-[#D1495B] text-sm font-medium"
               >
                 <AlertCircle className="w-5 h-5 shrink-0" />
                 <p>{error}</p>
@@ -416,16 +404,16 @@ export default function LoginPage() {
             <form onSubmit={handleLogin} className="flex flex-col gap-5">
               {/* Email Address */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#E8F0FF]/60 ml-1">Email Address</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-[#ebe1d7]/65 ml-1">Email Address</label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#E8F0FF]/40" />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ebe1d7]/45" aria-hidden="true" />
                   <Input
                     type="email"
                     placeholder="hello@traveler.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="h-12 pl-11 bg-[#050A18]/50 border-cyan-500/10 focus-visible:ring-1 focus-visible:ring-cyan-400 focus-visible:border-cyan-400 rounded-xl"
+                    className="h-12 pl-11 bg-[#0b0b0c]/70 border-white/10 focus-visible:ring-1 focus-visible:ring-[#FF8C42] focus-visible:border-[#FF8C42] rounded-xl"
                   />
                 </div>
               </div>
@@ -433,7 +421,7 @@ export default function LoginPage() {
               {/* Password */}
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between ml-1">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#E8F0FF]/60">Password</label>
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#ebe1d7]/65">Password</label>
                   <Link
                     href="/auth/forgot-password"
                     className="text-xs font-medium text-[#FF8C42] hover:text-[#FF8C42]/80 hover:underline transition-colors"
@@ -442,19 +430,20 @@ export default function LoginPage() {
                   </Link>
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#E8F0FF]/40" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ebe1d7]/45" aria-hidden="true" />
                   <Input
                     type={showPassword ? "text" : "password"}
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="h-12 pl-11 pr-11 bg-[#050A18]/50 border-cyan-500/10 focus-visible:ring-1 focus-visible:ring-cyan-400 focus-visible:border-cyan-400 rounded-xl"
+                    className="h-12 pl-11 pr-11 bg-[#0b0b0c]/70 border-white/10 focus-visible:ring-1 focus-visible:ring-[#FF8C42] focus-visible:border-[#FF8C42] rounded-xl"
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#E8F0FF]/40 hover:text-white transition-colors"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#ebe1d7]/50 hover:text-white transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -463,12 +452,12 @@ export default function LoginPage() {
 
               {/* Remember Me */}
               <div className="flex items-center gap-2 mt-1">
-                <label className="flex items-center gap-2.5 text-sm text-[#E8F0FF]/60 cursor-pointer select-none">
+                <label className="flex items-center gap-2.5 text-sm text-[#ebe1d7]/65 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border-cyan-500/20 text-[#FF8C42] focus:ring-transparent bg-[#050A18]/50"
+                    className="w-4 h-4 rounded border-white/20 text-[#FF8C42] focus:ring-transparent bg-[#0b0b0c]/70"
                   />
                   Remember me
                 </label>
@@ -478,7 +467,7 @@ export default function LoginPage() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-4 h-12 bg-gradient-to-r from-[#FF8C42] to-[#7B2FBE] hover:from-[#FF8C42]/90 hover:to-[#7B2FBE]/90 text-white font-semibold text-base shadow-[0_4px_20px_rgba(255,140,66,0.2)] rounded-xl relative overflow-hidden transition-all duration-300"
+                className="w-full mt-4 h-12 bg-[#FF8C42] hover:bg-[#e57c38] text-[#0b0b0c] font-semibold text-base rounded-xl relative overflow-hidden transition-colors"
               >
                 {loading ? (
                   <span className="flex items-center gap-2 justify-center">
@@ -499,10 +488,10 @@ export default function LoginPage() {
             {/* Divider */}
             <div className="relative my-8">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-cyan-500/10" />
+                <span className="w-full border-t border-white/10" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-[#0b0f19] px-3 text-[#E8F0FF]/40 font-mono">Or continue with</span>
+                <span className="bg-[#121215] px-3 text-[#ebe1d7]/45 font-mono">Or continue with</span>
               </div>
             </div>
 
@@ -510,7 +499,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={handleGoogleLogin}
-              className="w-full h-12 rounded-xl border border-cyan-500/10 bg-white/5 hover:bg-white/10 hover:border-cyan-500/20 text-white font-semibold text-sm transition-all duration-300 flex items-center justify-center gap-3 cursor-pointer shadow-sm"
+              className="w-full h-12 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-[#FF8C42]/30 text-white font-semibold text-sm transition-all duration-300 flex items-center justify-center gap-3 cursor-pointer shadow-sm"
             >
               <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                 <path
@@ -534,7 +523,7 @@ export default function LoginPage() {
             </button>
 
             {/* Link to Signup */}
-            <p className="text-center mt-8 text-sm text-[#E8F0FF]/50 font-body">
+            <p className="text-center mt-8 text-sm text-[#ebe1d7]/55 font-body">
               Don't have an account?{" "}
               <Link href="/auth/signup" className="text-[#FF8C42] font-semibold hover:text-[#FF8C42]/80 hover:underline transition-colors">
                 Create Account

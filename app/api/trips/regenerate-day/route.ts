@@ -1,9 +1,55 @@
 import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { enforceRateLimit, requireRouteAuth, sanitizePromptText } from "@/lib/apiSecurity";
+
+const RegenerateDaySchema = z.object({
+  destination: z.string().min(1).max(200),
+  dayNumber: z.coerce.number().int().min(1).max(30),
+  budget: z.string().max(50).optional().default("mid-range"),
+  tripTypes: z.array(z.string().max(40)).max(10).optional().default([]),
+  companions: z.string().max(50).optional().default("solo"),
+  geo: z
+    .object({
+      lat: z.number(),
+      lng: z.number(),
+    })
+    .optional(),
+  currency: z
+    .object({
+      code: z.string().max(10).optional(),
+      symbol: z.string().max(10).optional(),
+    })
+    .optional(),
+  previousTheme: z.string().max(300).optional().default(""),
+  language: z.string().max(50).optional().default("English"),
+});
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
-  const { destination, dayNumber, budget, tripTypes, companions, geo, currency, previousTheme, language } = body;
+  const authError = await requireRouteAuth();
+  if (authError) return authError;
+
+  const rateLimited = enforceRateLimit(req, "trips-regenerate-day", 20, 60_000);
+  if (rateLimited) return rateLimited;
+
+  const rawBody = await req.json().catch(() => null);
+  const parsed = RegenerateDaySchema.safeParse(rawBody ?? {});
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid regenerate-day request payload." },
+      { status: 400 }
+    );
+  }
+
+  const destination = sanitizePromptText(parsed.data.destination, 200);
+  const dayNumber = parsed.data.dayNumber;
+  const budget = sanitizePromptText(parsed.data.budget, 50) || "mid-range";
+  const tripTypes = parsed.data.tripTypes.map((t) => sanitizePromptText(t, 40)).filter(Boolean);
+  const companions = sanitizePromptText(parsed.data.companions, 50) || "solo";
+  const geo = parsed.data.geo;
+  const currency = parsed.data.currency;
+  const previousTheme = sanitizePromptText(parsed.data.previousTheme, 300);
+  const language = sanitizePromptText(parsed.data.language, 50) || "English";
 
   try {
     const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;

@@ -57,7 +57,7 @@ export default function DestinationSelector({
         {days.map((day) => (
           <div key={day.dayNumber}>
             {/* Day Header */}
-            <div className="sticky top-0 z-10 px-4 py-2 bg-white/5 backdrop-blur-md border-b border-white/5">
+            <div className="sticky top-0 z-10 px-4 py-2 bg-[#121215]/95 backdrop-blur-md border-b border-white/10">
               <span className="text-xs font-bold text-amber uppercase tracking-wider">
                 Day {day.dayNumber}
               </span>

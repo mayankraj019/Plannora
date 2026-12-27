@@ -1,5 +1,25 @@
 import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { enforceRateLimit, requireRouteAuth, sanitizePromptText } from "@/lib/apiSecurity";
+
+const GenerateTripSchema = z.object({
+  destination: z.string().min(1).max(200).optional(),
+  days: z.coerce.number().int().min(1).max(14).optional().default(3),
+  companions: z.string().max(50).optional().default("solo"),
+  tripTypes: z.array(z.string().max(40)).max(10).optional().default([]),
+  budget: z.string().max(50).optional().default("mid-range"),
+  preferences: z
+    .object({
+      flights: z.boolean().optional(),
+      hotels: z.boolean().optional(),
+      dietary: z.array(z.string().max(40)).max(10).optional(),
+      pace: z.string().max(40).optional(),
+      mustSee: z.string().max(500).optional(),
+    })
+    .optional(),
+  language: z.string().max(50).optional().default("English"),
+});
 
 // Static country to currency mapping (to avoid deprecated RestCountries API keys/network latency)
 const COUNTRY_CURRENCY_MAP: Record<string, { code: string; symbol: string }> = {
@@ -93,11 +113,35 @@ async function geocodeDestination(destination: string): Promise<{ lat: number; l
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
-  const { destination, days, companions, tripTypes, budget, preferences, language } = body;
+  const authError = await requireRouteAuth();
+  if (authError) return authError;
+
+  const rateLimited = enforceRateLimit(req, "trips-generate", 15, 60_000);
+  if (rateLimited) return rateLimited;
+
+  const rawBody = await req.json().catch(() => null);
+  const parsed = GenerateTripSchema.safeParse(rawBody ?? {});
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid trip generation request payload." },
+      { status: 400 }
+    );
+  }
+
+  const destination = sanitizePromptText(parsed.data.destination, 200) || "Paris, France";
+  const days = parsed.data.days;
+  const companions = sanitizePromptText(parsed.data.companions, 50) || "solo";
+  const tripTypes = parsed.data.tripTypes.map((t) => sanitizePromptText(t, 40)).filter(Boolean);
+  const budget = sanitizePromptText(parsed.data.budget, 50) || "mid-range";
+  const preferences = {
+    ...(parsed.data.preferences || {}),
+    mustSee: sanitizePromptText(parsed.data.preferences?.mustSee, 500),
+    pace: sanitizePromptText(parsed.data.preferences?.pace, 40) || "relaxed",
+  };
+  const language = sanitizePromptText(parsed.data.language, 50) || "English";
 
   // Geocode destination early so both AI and fallback can use it
-  const geo = await geocodeDestination(destination || "Paris, France");
+  const geo = await geocodeDestination(destination);
   // Dynamically fetch actual local currency via RestCountries API using the country code
   const currency = await getCurrency(geo.countryCode);
 

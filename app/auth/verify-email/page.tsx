@@ -143,15 +143,11 @@ function VerifyEmailContent() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#050A18] text-[#E8F0FF] flex flex-col items-center justify-center font-body relative overflow-y-auto py-10 px-4 md:px-6">
-      {/* Background Orbs */}
-      <div className="absolute top-[-20%] left-[-20%] w-[500px] h-[500px] bg-[#FF8C42]/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-20%] w-[500px] h-[500px] bg-[#7B2FBE]/5 rounded-full blur-[120px] pointer-events-none" />
-
+    <div className="min-h-[100dvh] bg-[#0b0b0c] text-[#ebe1d7] flex flex-col items-center justify-center font-body relative overflow-y-auto py-10 px-4 md:px-6">
       {/* Grid Pattern */}
-      <div className="grid-bg absolute inset-0 z-0 pointer-events-none opacity-20" />
+      <div className="grid-bg absolute inset-0 z-0 pointer-events-none opacity-25" />
 
-      <Link href="/auth/signup" className="absolute top-8 left-8 flex items-center gap-2 text-[#E8F0FF]/60 hover:text-white transition-colors text-sm font-semibold">
+      <Link href="/auth/signup" className="absolute top-8 left-8 flex items-center gap-2 text-[#ebe1d7]/60 hover:text-white transition-colors text-sm font-semibold">
         <ArrowLeft className="w-4 h-4" /> Back to Signup
       </Link>
 
@@ -159,25 +155,16 @@ function VerifyEmailContent() {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md plannora-glass border border-cyan-500/10 shadow-2xl rounded-2xl md:rounded-3xl p-5 sm:p-6 md:p-8 lg:p-10 relative z-10"
+        className="w-full max-w-md plannora-glass border border-white/10 shadow-2xl rounded-2xl md:rounded-3xl p-5 sm:p-6 md:p-8 lg:p-10 relative z-10"
       >
         {/* Brand Logo & Name */}
         <div className="flex justify-center mb-6">
           <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/5 border border-cyan-500/20 p-1.5 shadow-xl">
-                <img src="/plannora-logo.png" alt="Plannora Logo" className="w-full h-full object-contain" />
-              </div>
-              <div
-                className="absolute inset-0 rounded-xl"
-                style={{
-                  boxShadow: "0 0 12px rgba(0,245,255,0.3)",
-                  animation: "pulseRing 2s ease-out infinite",
-                }}
-              />
+            <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/5 border border-white/15 p-1.5 shadow-xl">
+              <img src="/plannora-logo.png" alt="Plannora Logo" className="w-full h-full object-contain" />
             </div>
             <span className="font-display font-bold text-2xl tracking-tight text-white">
-              Plan<span style={{ color: "#00F5FF" }} className="neon-text">nora</span>
+              Plan<span style={{ color: "#FF8C42" }}>nora</span>
             </span>
           </div>
         </div>
@@ -185,13 +172,13 @@ function VerifyEmailContent() {
         {/* Headings */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-display font-semibold text-white tracking-tight mb-2">Verify Your Email</h1>
-          <p className="text-sm text-[#E8F0FF]/60 font-body">
+          <p className="text-sm text-[#ebe1d7]/65 font-body">
             We've sent a 6-digit verification code to <span className="text-[#FF8C42] font-semibold">{email || "your email"}</span>.
           </p>
         </div>
 
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-[#FF4D6D]/10 border border-[#FF4D6D]/20 flex items-center gap-3 text-[#FF4D6D] text-sm">
+          <div className="mb-6 p-4 rounded-xl bg-[#D1495B]/10 border border-[#D1495B]/25 flex items-center gap-3 text-[#D1495B] text-sm">
             <AlertCircle className="w-5 h-5 shrink-0" />
             <p>{error}</p>
           </div>
@@ -214,7 +201,8 @@ function VerifyEmailContent() {
                 onChange={(e) => handleChange(e.target.value, index)}
                 onKeyDown={(e) => handleKeyDown(e, index)}
                 onPaste={handlePaste}
-                className="w-12 h-14 text-center font-display font-semibold text-xl bg-[#050A18]/50 border border-cyan-500/10 focus:border-[#FF8C42] focus:ring-1 focus:ring-[#FF8C42] rounded-xl outline-none transition-all"
+                aria-label={`Verification digit ${index + 1}`}
+                className="w-12 h-14 text-center font-display font-semibold text-xl bg-[#0b0b0c]/70 border border-white/10 focus:border-[#FF8C42] focus:ring-1 focus:ring-[#FF8C42] rounded-xl outline-none transition-all"
               />
             ))}
           </div>
@@ -223,7 +211,7 @@ function VerifyEmailContent() {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 h-12 bg-gradient-to-r from-[#FF8C42] to-[#7B2FBE] hover:from-[#FF8C42]/90 hover:to-[#7B2FBE]/90 text-white font-semibold text-base shadow-[0_4px_20px_rgba(255,140,66,0.2)] rounded-xl relative overflow-hidden transition-all duration-300"
+            className="w-full mt-2 h-12 bg-[#FF8C42] hover:bg-[#e57c38] text-[#0b0b0c] font-semibold text-base rounded-xl relative overflow-hidden transition-colors"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -243,15 +231,15 @@ function VerifyEmailContent() {
 
         {/* Resend Action */}
         <div className="flex flex-col items-center justify-center mt-8 gap-3">
-          <p className="text-sm text-[#E8F0FF]/50 font-body">Didn't receive the code?</p>
+          <p className="text-sm text-[#ebe1d7]/55 font-body">Didn't receive the code?</p>
           <button
             type="button"
             disabled={timer > 0 || resending}
             onClick={handleResend}
             className={`flex items-center gap-2 text-sm font-semibold transition-colors cursor-pointer ${
-              timer > 0
-                ? "text-[#E8F0FF]/30 cursor-not-allowed"
-                : "text-[#00F5FF] hover:text-[#00F5FF]/80 hover:underline"
+                timer > 0
+                  ? "text-[#ebe1d7]/30 cursor-not-allowed"
+                  : "text-[#FF8C42] hover:text-[#FF8C42]/80 hover:underline"
             }`}
           >
             {resending ? (
@@ -274,7 +262,7 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#050A18] flex items-center justify-center text-[#E8F0FF]/80">Loading verification details...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#0b0b0c] flex items-center justify-center text-[#ebe1d7]/80">Loading verification details...</div>}>
       <VerifyEmailContent />
     </Suspense>
   );

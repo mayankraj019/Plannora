@@ -8,7 +8,7 @@ export function ToastContainer() {
   const { toasts, removeToast } = useToastStore();
 
   return (
-    <div className="fixed top-6 right-6 z-[100] flex flex-col gap-3 w-full max-w-sm pointer-events-none">
+    <div className="fixed top-6 right-4 sm:right-6 z-[var(--z-toast,150)] flex flex-col gap-3 w-[calc(100vw-2rem)] sm:w-full max-w-sm pointer-events-none">
       <AnimatePresence>
         {toasts.map((toast) => (
           <ToastItem key={toast.id} toast={toast} onClose={() => removeToast(toast.id)} />
@@ -20,48 +20,53 @@ export function ToastContainer() {
 
 function ToastItem({ toast, onClose }: { toast: ToastMessage; onClose: () => void }) {
   const icons = {
-    success: <CheckCircle2 className="w-5 h-5 text-[#00F5D4] shrink-0 animate-pulse" />,
-    error: <AlertTriangle className="w-5 h-5 text-[#FF4D6D] shrink-0" />,
-    info: <Info className="w-5 h-5 text-[#00F5FF] shrink-0" />,
+    success: <CheckCircle2 className="w-5 h-5 text-[#2AB39A] shrink-0" aria-hidden="true" />,
+    error: <AlertTriangle className="w-5 h-5 text-[#D1495B] shrink-0" aria-hidden="true" />,
+    info: <Info className="w-5 h-5 text-[#FF8C42] shrink-0" aria-hidden="true" />,
   };
 
   const borders = {
-    success: "border-[#00F5D4]/20 shadow-[0_0_15px_rgba(0,245,212,0.15)]",
-    error: "border-[#FF4D6D]/20 shadow-[0_0_15px_rgba(255,77,109,0.15)]",
-    info: "border-[#00F5FF]/20 shadow-[0_0_15px_rgba(0,245,255,0.15)]",
+    success: "border-[#2AB39A]/35 shadow-lg",
+    error: "border-[#D1495B]/35 shadow-lg",
+    info: "border-[#FF8C42]/35 shadow-lg",
   };
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: -20, scale: 0.95 }}
+      role="status"
+      aria-live="polite"
+      initial={{ opacity: 0, y: -16, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
-      className={`pointer-events-auto flex items-start gap-3 p-4 rounded-2xl bg-midnight/80 backdrop-blur-xl border ${borders[toast.type]} relative overflow-hidden`}
+      exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.2 } }}
+      className={`pointer-events-auto flex items-start gap-3 p-4 rounded-2xl bg-[#121215]/95 backdrop-blur-xl border ${borders[toast.type]} relative overflow-hidden`}
     >
-      {/* Dynamic Progress Indicator */}
       <motion.div
         initial={{ width: "100%" }}
         animate={{ width: "0%" }}
         transition={{ duration: (toast.duration ?? 4000) / 1000, ease: "linear" }}
         className={`absolute bottom-0 left-0 h-[2px] ${
           toast.type === "success"
-            ? "bg-[#00F5D4]"
+            ? "bg-[#2AB39A]"
             : toast.type === "error"
-            ? "bg-[#FF4D6D]"
-            : "bg-[#00F5FF]"
+              ? "bg-[#D1495B]"
+              : "bg-[#FF8C42]"
         }`}
       />
 
       <div className="mt-0.5">{icons[toast.type]}</div>
       <div className="flex-1 flex flex-col gap-0.5 pr-2">
-        {toast.title && <h4 className="text-sm font-semibold text-white tracking-tight">{toast.title}</h4>}
-        <p className="text-xs text-[#E8F0FF]/80 leading-relaxed font-body">{toast.message}</p>
+        {toast.title && (
+          <h4 className="text-sm font-semibold text-[#f4f2ee] tracking-tight">{toast.title}</h4>
+        )}
+        <p className="text-xs text-[#ebe1d7]/85 leading-relaxed font-body">{toast.message}</p>
       </div>
       <button
+        type="button"
+        aria-label="Dismiss notification"
         onClick={onClose}
-        className="text-[#E8F0FF]/40 hover:text-white transition-colors p-0.5 rounded-lg hover:bg-white/5"
+        className="text-[#ebe1d7]/50 hover:text-white transition-colors p-1 rounded-lg hover:bg-white/10 cursor-pointer"
       >
-        <X className="w-4 h-4" />
+        <X className="w-4 h-4" aria-hidden="true" />
       </button>
     </motion.div>
   );
