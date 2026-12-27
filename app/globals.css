@@ -715,17 +715,72 @@
 
 /* ════════════════ PRINT / PDF EXPORT ════════════════ */
 
+@page {
+  size: A4;
+  margin: 14mm 14mm 16mm 14mm;
+}
+
+.plannora-pdf-watermark {
+  display: none;
+}
+
 @media print {
+  html,
   body {
-    background: #fff !important;
-    color: #111 !important;
-  }
-  .lg\:sticky {
-    position: static !important;
+    background: #ffffff !important;
+    color: #18181b !important;
     height: auto !important;
     overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
-  button {
+
+  .plannora-web-ui,
+  .print\:hidden {
     display: none !important;
+  }
+
+  .plannora-pdf-sheet {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #18181b !important;
+  }
+
+  .plannora-pdf-watermark {
+    display: flex !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+
+  .plannora-pdf-watermark-brand {
+    display: block !important;
+    transform: rotate(-32deg) !important;
+    text-align: center !important;
+    user-select: none !important;
+    font-family: 'Montserrat', system-ui, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 5.5rem !important;
+    letter-spacing: 0.35em !important;
+    text-indent: 0.35em !important;
+    color: rgba(24, 24, 27, 0.06) !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  .plannora-pdf-block {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .plannora-pdf-day-header {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
 }

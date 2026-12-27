@@ -178,7 +178,7 @@ export default function NoraChat() {
   }
 
   return (
-    <div className="fixed bottom-5 md:bottom-8 right-4 md:right-6 z-[var(--z-floating,90)] font-body">
+    <div className="fixed bottom-5 md:bottom-8 right-4 md:right-6 z-[var(--z-floating,90)] font-body print:hidden">
       <AnimatePresence>
         {isOpen && (
           <motion.section

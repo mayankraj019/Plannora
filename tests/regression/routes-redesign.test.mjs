@@ -35,6 +35,8 @@ test("Phase 6 Route Transformation: every page integrates the shared design syst
   assert.ok(tripSrc.includes('role="tablist"'));
   assert.ok(tripSrc.includes("TravelModeOverlay"));
   assert.ok(tripSrc.includes("CurrencyConverter"));
+  assert.ok(tripSrc.includes("PrintableItineraryPdf"));
+  assert.ok(tripSrc.includes("-Plannora-Itinerary"));
   assert.ok(tripSrc.includes("/api/trips/regenerate-day"));
   assert.ok(!tripSrc.includes("#0A0F1C"));
   assert.ok(!tripSrc.includes("text-cyan-400"));
@@ -97,6 +99,9 @@ test("Phase 6 Shared Interactive Widgets & Auth: zero stale palette tokens and p
   const cssSrc = fs.readFileSync(path.join(ROOT, "app/globals.css"), "utf8");
   assert.ok(cssSrc.includes("@media (max-width: 767px)"));
   assert.ok(cssSrc.includes(".nv-mobile-drawer"));
+  assert.ok(cssSrc.includes(".plannora-pdf-sheet"));
+  assert.ok(cssSrc.includes(".plannora-pdf-watermark"));
+  assert.ok(cssSrc.includes("@page"));
 
   // Verify fluorescent neon hexes, neon glow shadows, & Sparkles icons are removed
   for (const rel of [

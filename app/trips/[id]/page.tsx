@@ -31,6 +31,7 @@ const TravelModeOverlay = dynamic(
   { ssr: false, loading: () => null }
 );
 import DestinationGallery from "@/components/ui/DestinationGallery";
+import PrintableItineraryPdf from "@/components/trips/PrintableItineraryPdf";
 import {
   AppHeader,
   Badge,
@@ -150,7 +151,19 @@ function TripPageContent() {
   };
 
   const handlePrint = () => {
+    const prevTitle = document.title;
+    const rawDest = String(currentItinerary.user_destination || "Trip").trim();
+    const safeSlug = rawDest
+      .replace(/[^a-zA-Z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "Trip";
+    document.title = `${safeSlug}-Plannora-Itinerary`;
+    const restore = () => {
+      document.title = prevTitle;
+      window.removeEventListener("afterprint", restore);
+    };
+    window.addEventListener("afterprint", restore);
     window.print();
+    window.setTimeout(restore, 1500);
   };
 
   const handleRegenerateDay = async (dayNumber: number, previousTheme: string) => {
@@ -218,7 +231,8 @@ function TripPageContent() {
       : `${sym}${val.toLocaleString()}`;
 
   return (
-    <div className="min-h-screen bg-[#0b0b0c] text-[#ebe1d7] font-body pb-24">
+    <>
+      <div className="plannora-web-ui min-h-screen bg-[#0b0b0c] text-[#ebe1d7] font-body pb-24 print:hidden">
       <AppHeader
         backHref="/"
         backLabel="home"
@@ -886,7 +900,17 @@ function TripPageContent() {
           onClose={() => setTravelModeActive(false)}
         />
       )}
-    </div>
+      </div>
+
+      <PrintableItineraryPdf
+        itinerary={currentItinerary}
+        currCode={currCode}
+        currSymbol={sym}
+        perDayMin={perDayMin}
+        perDayMax={perDayMax}
+        liveInrRate={liveInr.rate}
+      />
+    </>
   );
 }
 
