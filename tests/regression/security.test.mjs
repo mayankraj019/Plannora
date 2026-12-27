@@ -63,6 +63,9 @@ test("Security Controls: SVG escaping, route-level auth, Zod validation, rate li
     "components/travel-mode/ETAPanel.tsx",
   ]) {
     const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
-    assert.ok(src.includes('"noopener,noreferrer"'), `Missing noopener in ${rel}`);
+    assert.ok(
+      src.includes('"noopener,noreferrer"') || src.includes('"noopener noreferrer"'),
+      `Missing noopener in ${rel}`
+    );
   }
 });

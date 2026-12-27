@@ -327,4 +327,22 @@ test("Middleware, Onboarding, Nora & Schema Preservation Invariants", () => {
   assert.ok(tripsSrc.includes("/api/trips/regenerate-day"));
   assert.ok(tripsSrc.includes("TravelModeOverlay"));
   assert.ok(tripsSrc.includes("deleteActivity"));
+  assert.ok(tripsSrc.includes("buildBookingLinks"));
+  assert.ok(!tripsSrc.includes("skyscanner.net/transport/flights-from/anywhere/to"));
+});
+
+test("Booking Links: provider URLs route India and international trips cleanly", async () => {
+  const { buildBookingLinks } = await import(
+    pathToFileURL(path.join(ROOT, "lib/bookingLinks.ts")).href
+  );
+
+  const uk = buildBookingLinks("London, UK", "GBP");
+  assert.equal(uk.hotels.url, "https://www.booking.com/searchresults.html?ss=London%2C%20UK");
+  assert.equal(uk.flights.url, "https://www.google.com/travel/flights?q=Flights%20to%20London%2C%20UK");
+  assert.equal(uk.trains.url, "https://www.thetrainline.com/");
+  assert.equal(uk.bus.url, "https://www.flixbus.com/");
+
+  const india = buildBookingLinks("Mumbai, Maharashtra, India", "INR");
+  assert.equal(india.trains.url, "https://www.confirmtkt.com/rbooking-d/");
+  assert.equal(india.bus.url, "https://www.abhibus.com/");
 });

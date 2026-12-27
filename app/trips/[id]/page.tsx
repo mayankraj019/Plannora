@@ -42,6 +42,7 @@ import {
   useLiveInrRate,
 } from "@/components/ui";
 import { usePlannerStore } from "@/store/plannerStore";
+import { buildBookingLinks } from "@/lib/bookingLinks";
 import { RequireAuth } from "@/components/auth/AuthProvider";
 import { toast } from "@/store/toastStore";
 
@@ -152,34 +153,6 @@ function TripPageContent() {
     window.print();
   };
 
-  const handleBookHotels = () => {
-    const dest = encodeURIComponent(currentItinerary.user_destination || "");
-    window.open(
-      `https://www.booking.com/searchresults.html?ss=${dest}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-  };
-
-  const handleBookFlights = () => {
-    const dest = encodeURIComponent(currentItinerary.user_destination || "");
-    window.open(
-      `https://www.skyscanner.net/transport/flights-from/anywhere/to/${dest}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-  };
-
-  const handleBookTrains = () => {
-    const dest = encodeURIComponent(currentItinerary.user_destination || "");
-    window.open(`https://www.google.com/search?q=trains+to+${dest}`, "_blank", "noopener,noreferrer");
-  };
-
-  const handleBookBus = () => {
-    const dest = encodeURIComponent(currentItinerary.user_destination || "");
-    window.open(`https://www.redbus.in/search?toCityName=${dest}`, "_blank", "noopener,noreferrer");
-  };
-
   const handleRegenerateDay = async (dayNumber: number, previousTheme: string) => {
     setRegeneratingDay(dayNumber);
     try {
@@ -236,6 +209,7 @@ function TripPageContent() {
     cost?.perDayMax ??
     (typeof cost?.max === "number" ? Math.round(cost.max / tripDaysCount) : undefined);
   const restaurants = currentItinerary.recommendedRestaurants || [];
+  const bookingLinks = buildBookingLinks(currentItinerary.user_destination || "", currCode);
   const sym = cost?.currencySymbol || getCurrencySymbol(currCode);
   const activeInrRate = showBudgetInInr && liveInr.rate ? liveInr.rate : null;
   const formatBudgetVal = (val: number) =>
@@ -379,14 +353,16 @@ function TripPageContent() {
                 <Button variant="outline" className="flex-1" onClick={handlePrint}>
                   <Download className="w-4 h-4" aria-hidden="true" /> PDF
                 </Button>
-                <Button
-                  className="w-full bg-[#FF8C42] hover:bg-[#e57c38] text-[#0b0b0c] border-0"
-                  onClick={handleBookHotels}
+                <a
+                  href={bookingLinks.hotels.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-11 px-4 rounded-xl inline-flex items-center justify-center gap-2 font-semibold text-sm bg-[#FF8C42] hover:bg-[#e57c38] text-[#0b0b0c] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C42]"
                 >
                   <BedDouble className="w-4 h-4" aria-hidden="true" />
-                  <span>Book Hotels</span>
+                  <span>{bookingLinks.hotels.label}</span>
                   <ExternalLink className="w-3.5 h-3.5 opacity-80 ml-auto" aria-hidden="true" />
-                </Button>
+                </a>
                 {process.env.NEXT_PUBLIC_TRAVEL_MODE_ENABLED !== "false" && (
                   <Button
                     className="w-full bg-[#2AB39A] hover:bg-[#239a84] text-[#0b0b0c] font-bold border-0 shadow-sm"
@@ -402,50 +378,49 @@ function TripPageContent() {
                   Book Tickets
                 </h2>
                 <div className="grid grid-cols-1 gap-2">
-                  <Button
-                    variant="secondary"
-                    className="justify-start gap-3 min-h-12 px-3 bg-[#0b0b0c]"
-                    onClick={handleBookFlights}
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-[#2AB39A]/15 flex items-center justify-center text-[#2AB39A] shrink-0">
-                      <Plane className="w-4 h-4" aria-hidden="true" />
-                    </div>
-                    <div className="flex flex-col items-start text-left">
-                      <span className="text-sm font-semibold text-[#f4f2ee]">Flights</span>
-                      <span className="text-[11px] text-[#ebe1d7]/55">Skyscanner / Google Flights</span>
-                    </div>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-50 ml-auto" aria-hidden="true" />
-                  </Button>
-
-                  <Button
-                    variant="secondary"
-                    className="justify-start gap-3 min-h-12 px-3 bg-[#0b0b0c]"
-                    onClick={handleBookTrains}
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-[#D9A74A]/15 flex items-center justify-center text-[#D9A74A] shrink-0">
-                      <TrainFront className="w-4 h-4" aria-hidden="true" />
-                    </div>
-                    <div className="flex flex-col items-start text-left">
-                      <span className="text-sm font-semibold text-[#f4f2ee]">Trains</span>
-                      <span className="text-[11px] text-[#ebe1d7]/55">Search Rail / IRCTC</span>
-                    </div>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-50 ml-auto" aria-hidden="true" />
-                  </Button>
-
-                  <Button
-                    variant="secondary"
-                    className="justify-start gap-3 min-h-12 px-3 bg-[#0b0b0c]"
-                    onClick={handleBookBus}
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-[#FF8C42]/15 flex items-center justify-center text-[#FF8C42] shrink-0">
-                      <Bus className="w-4 h-4" aria-hidden="true" />
-                    </div>
-                    <div className="flex flex-col items-start text-left">
-                      <span className="text-sm font-semibold text-[#f4f2ee]">Bus</span>
-                      <span className="text-[11px] text-[#ebe1d7]/55">RedBus / Local Travel</span>
-                    </div>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-50 ml-auto" aria-hidden="true" />
-                  </Button>
+                  {(
+                    [
+                      {
+                        link: bookingLinks.flights,
+                        Icon: Plane,
+                        badgeClass: "bg-[#2AB39A]/15 text-[#2AB39A]",
+                      },
+                      {
+                        link: bookingLinks.trains,
+                        Icon: TrainFront,
+                        badgeClass: "bg-[#D9A74A]/15 text-[#D9A74A]",
+                      },
+                      {
+                        link: bookingLinks.bus,
+                        Icon: Bus,
+                        badgeClass: "bg-[#FF8C42]/15 text-[#FF8C42]",
+                      },
+                    ] as const
+                  ).map(({ link, Icon, badgeClass }) => (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-start gap-3 min-h-12 px-3 py-2 rounded-full bg-[#0b0b0c] border border-white/10 hover:border-[#FF8C42]/45 hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8C42]"
+                    >
+                      <div
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${badgeClass}`}
+                      >
+                        <Icon className="w-4 h-4" aria-hidden="true" />
+                      </div>
+                      <div className="flex flex-col items-start text-left min-w-0">
+                        <span className="text-sm font-semibold text-[#f4f2ee]">{link.label}</span>
+                        <span className="text-[11px] text-[#ebe1d7]/55 truncate">
+                          {link.subtitle}
+                        </span>
+                      </div>
+                      <ExternalLink
+                        className="w-3.5 h-3.5 text-[#ebe1d7]/50 ml-auto shrink-0"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  ))}
                 </div>
               </Card>
             </div>
