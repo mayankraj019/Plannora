@@ -1,15 +1,18 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
-// Match all routes except auth routes, API routes, and static Next.js assets
-const isProtectedRoute = createRouteMatcher([
-  "/((?!auth|api|_next|favicon.ico|manifest.json|sw.js|icon.png|logo.png|plannora-logo.png|plannora-app-icon-v2.png|globe.svg|file.svg|window.svg|next.svg|vercel.svg).*)",
-]);
+const hasClerkKeys = Boolean(
+  process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY
+);
+const clerkHandler = clerkMiddleware();
 
-export default clerkMiddleware(async (auth, req) => {
-  if (isProtectedRoute(req)) {
-    await auth.protect();
+// Allow public access on open; delegate to Clerk middleware only when Clerk keys are configured
+export default function middleware(req: NextRequest, event: NextFetchEvent) {
+  if (!hasClerkKeys) {
+    return NextResponse.next();
   }
-});
+  return clerkHandler(req, event);
+}
 
 export const config = {
   matcher: [

@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState, useEffect, useRef, useCallback, type ElementType } from "react";
 import { useAuthStore } from "@/store/authStore";
+import { useClerkEnabled } from "@/components/auth/AuthProvider";
 import { useClerk } from "@clerk/nextjs";
 import { ArrowRight, MapPin, Globe, Sparkles, Loader2, Zap, Map, Clock, Users, Star, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -169,9 +170,19 @@ function StatCard({ value, label, icon: Icon, delay }: { value: string; label: s
   );
 }
 
+function ClerkSignOutButton() {
+  const { signOut } = useClerk();
+  return (
+    <Button variant="ghost" className="text-ivory/70 hover:text-white" onClick={() => signOut()}>
+      Sign Out
+    </Button>
+  );
+}
+
 /* ─── Main Page ──────────────────────────────────── */
 export default function LandingPage() {
   const { user } = useAuthStore();
+  const clerkEnabled = useClerkEnabled();
   const [userLocation, setUserLocation] = useState<UserLocation>({ city: "Your Location", country: "", loading: true });
   const [glitch, setGlitch] = useState(false);
   const [timeStr, setTimeStr] = useState("");
@@ -248,9 +259,6 @@ export default function LandingPage() {
     return () => { cancelled = true; };
   }, []);
 
-  const { signOut } = useClerk();
-  const handleSignOut = async () => { await signOut(); };
-
   return (
     <div className="relative min-h-screen bg-[#050A18] text-ivory overflow-hidden font-body" onMouseMove={handleMouseMove}>
 
@@ -305,7 +313,7 @@ export default function LandingPage() {
             {user ? (
               <>
                 <span className="text-ivory/40 text-sm hidden md:inline font-mono">{user.email}</span>
-                <Button variant="ghost" className="text-ivory/70 hover:text-white" onClick={handleSignOut}>Sign Out</Button>
+                {clerkEnabled && <ClerkSignOutButton />}
                 <Link href="/plan">
                   <Button variant="primary" className="relative overflow-hidden">
                     <span className="hidden sm:inline">Plan a Trip</span>

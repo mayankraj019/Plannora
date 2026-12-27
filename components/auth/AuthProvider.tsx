@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useAuthStore } from "@/store/authStore";
 import { usePathname, useRouter } from "next/navigation";
 import { useUser, useAuth } from "@clerk/nextjs";
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+const ClerkEnabledContext = createContext(false);
+
+export function useClerkEnabled() {
+  return useContext(ClerkEnabledContext);
+}
+
+function ClerkAuthSync({ children }: { children: React.ReactNode }) {
   const { setUser, clearUser } = useAuthStore();
   const { user: clerkUser, isLoaded: userLoaded } = useUser();
   const { isLoaded: authLoaded } = useAuth();
@@ -90,4 +96,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return <>{children}</>;
+}
+
+export function AuthProvider({
+  children,
+  clerkEnabled = false,
+}: {
+  children: React.ReactNode;
+  clerkEnabled?: boolean;
+}) {
+  const { clearUser } = useAuthStore();
+
+  useEffect(() => {
+    if (!clerkEnabled) {
+      clearUser();
+    }
+  }, [clerkEnabled, clearUser]);
+
+  return (
+    <ClerkEnabledContext.Provider value={clerkEnabled}>
+      {clerkEnabled ? <ClerkAuthSync>{children}</ClerkAuthSync> : children}
+    </ClerkEnabledContext.Provider>
+  );
 }

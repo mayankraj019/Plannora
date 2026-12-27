@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 const cspHeader = `
   default-src 'self';
@@ -66,7 +70,9 @@ const nextConfig: NextConfig = {
   // Never bundle MapTiler on the server — it uses browser-only globals (window, navigator, WebGL)
   serverExternalPackages: ["@maptiler/sdk"],
   // Turbopack is the default bundler in Next.js 16
-  turbopack: {},
+  turbopack: {
+    root: projectRoot,
+  },
   // Disable X-Powered-By header for security
   poweredByHeader: false,
   async headers() {
