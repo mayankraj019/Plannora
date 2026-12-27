@@ -10,6 +10,12 @@ import { useRouter } from "next/navigation";
 import { useSignIn } from "@clerk/nextjs/legacy";
 import { toast } from "@/store/toastStore";
 
+function getSafeRedirectUrl(): string {
+  if (typeof window === "undefined") return "/";
+  const raw = new URLSearchParams(window.location.search).get("redirect_url");
+  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
+}
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -58,7 +64,7 @@ export default function LoginPage() {
       if (result.status === "complete") {
         await setActive({ session: result.createdSessionId });
         toast.success("Welcome back to Plannora!");
-        router.push("/");
+        router.push(getSafeRedirectUrl());
       } else if (result.status === "needs_second_factor" || result.status === "needs_client_trust") {
         const isSecondFactor = !!result.supportedSecondFactors?.find((f: any) => f.strategy === "email_code");
         const emailFactor = (result.supportedSecondFactors?.find((f: any) => f.strategy === "email_code") ||
@@ -192,7 +198,7 @@ export default function LoginPage() {
       if (res.status === "complete") {
         await setActive({ session: res.createdSessionId });
         toast.success("Welcome back to Plannora!");
-        router.push("/");
+        router.push(getSafeRedirectUrl());
       } else {
         setError("Sign in is not complete. Status: " + res.status);
         toast.error("Verification failed. Please check your code.");
@@ -245,7 +251,7 @@ export default function LoginPage() {
       await signIn.authenticateWithRedirect({
         strategy: "oauth_google",
         redirectUrl: "/auth/sso-callback",
-        redirectUrlComplete: "/",
+        redirectUrlComplete: getSafeRedirectUrl(),
       });
     } catch (err: any) {
       const errMsg = err.errors?.[0]?.longMessage || err.message || "Failed to start Google authentication.";

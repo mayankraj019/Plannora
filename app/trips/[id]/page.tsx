@@ -23,6 +23,7 @@ import DestinationGallery from "@/components/ui/DestinationGallery";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { usePlannerStore } from "@/store/plannerStore";
+import { RequireAuth } from "@/components/auth/AuthProvider";
 
 // Price tier colors based on repetition count (works for any currency symbol)
 function getPriceColor(priceRange: string): string {
@@ -44,7 +45,7 @@ function getCurrencySymbol(code: string): string {
   return map[code?.toUpperCase()] || "$";
 }
 
-export default function TripPage() {
+function TripPageContent() {
   const [activeId, setActiveId] = useState<string | undefined>();
   const [activeTab, setActiveTab] = useState<"itinerary" | "guide" | "restaurants" | "budget">("itinerary");
   const [regeneratingDay, setRegeneratingDay] = useState<number | null>(null);
@@ -707,5 +708,13 @@ export default function TripPage() {
       )}
 
     </div>
+  );
+}
+
+export default function TripPage() {
+  return (
+    <RequireAuth>
+      <TripPageContent />
+    </RequireAuth>
   );
 }

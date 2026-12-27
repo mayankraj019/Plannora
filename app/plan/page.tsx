@@ -9,8 +9,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css";
+import { RequireAuth } from "@/components/auth/AuthProvider";
 
-export default function PlanWizard() {
+function PlanWizardContent() {
   const { step, setStep, destination, setDestination, dates, setDates, companions, setCompanions, tripTypes, toggleTripType, budgetTier, setBudgetTier, language, setLanguage, resetTrip, preferences, setPreferences } = usePlannerStore();
   const router = useRouter();
 
@@ -287,5 +288,13 @@ export default function PlanWizard() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function PlanWizard() {
+  return (
+    <RequireAuth>
+      <PlanWizardContent />
+    </RequireAuth>
   );
 }

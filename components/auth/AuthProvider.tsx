@@ -5,10 +5,30 @@ import { useAuthStore } from "@/store/authStore";
 import { usePathname, useRouter } from "next/navigation";
 import { useUser, useAuth } from "@clerk/nextjs";
 
-const ClerkEnabledContext = createContext(false);
+interface AuthStatus {
+  clerkEnabled: boolean;
+  isSignedIn: boolean;
+  authLoaded: boolean;
+}
+
+const AuthStatusContext = createContext<AuthStatus>({
+  clerkEnabled: false,
+  isSignedIn: false,
+  authLoaded: true,
+});
 
 export function useClerkEnabled() {
-  return useContext(ClerkEnabledContext);
+  return useContext(AuthStatusContext).clerkEnabled;
+}
+
+export function useAuthStatus() {
+  return useContext(AuthStatusContext);
+}
+
+function getSafeRedirectUrl(): string {
+  if (typeof window === "undefined") return "/";
+  const raw = new URLSearchParams(window.location.search).get("redirect_url");
+  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
 }
 
 function ClerkAuthSync({ children }: { children: React.ReactNode }) {
@@ -57,7 +77,7 @@ function ClerkAuthSync({ children }: { children: React.ReactNode }) {
     if (!loading) {
       const isAuthRoute = pathname ? pathname.startsWith("/auth") : false;
       if (clerkUser && isAuthRoute) {
-        router.push("/");
+        router.push(getSafeRedirectUrl());
       }
     }
   }, [clerkUser, loading, pathname, router]);
@@ -95,6 +115,35 @@ function ClerkAuthSync({ children }: { children: React.ReactNode }) {
     return <div className="min-h-screen bg-[#050A18]" />;
   }
 
+  return (
+    <AuthStatusContext.Provider
+      value={{
+        clerkEnabled: true,
+        isSignedIn: Boolean(clerkUser),
+        authLoaded: !loading,
+      }}
+    >
+      {children}
+    </AuthStatusContext.Provider>
+  );
+}
+
+export function RequireAuth({ children }: { children: React.ReactNode }) {
+  const { clerkEnabled, isSignedIn, authLoaded } = useAuthStatus();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!clerkEnabled || (authLoaded && !isSignedIn)) {
+      const target = pathname ? `?redirect_url=${encodeURIComponent(pathname)}` : "";
+      router.replace(`/auth/login${target}`);
+    }
+  }, [clerkEnabled, isSignedIn, authLoaded, router, pathname]);
+
+  if (!clerkEnabled || !authLoaded || !isSignedIn) {
+    return <div className="min-h-screen bg-[#050A18]" />;
+  }
+
   return <>{children}</>;
 }
 
@@ -113,9 +162,13 @@ export function AuthProvider({
     }
   }, [clerkEnabled, clearUser]);
 
+  if (clerkEnabled) {
+    return <ClerkAuthSync>{children}</ClerkAuthSync>;
+  }
+
   return (
-    <ClerkEnabledContext.Provider value={clerkEnabled}>
-      {clerkEnabled ? <ClerkAuthSync>{children}</ClerkAuthSync> : children}
-    </ClerkEnabledContext.Provider>
+    <AuthStatusContext.Provider value={{ clerkEnabled: false, isSignedIn: false, authLoaded: true }}>
+      {children}
+    </AuthStatusContext.Provider>
   );
 }

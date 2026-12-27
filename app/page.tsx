@@ -5,7 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState, useEffect, useRef, useCallback, type ElementType } from "react";
 import { useAuthStore } from "@/store/authStore";
-import { useClerkEnabled } from "@/components/auth/AuthProvider";
+import { useAuthStatus } from "@/components/auth/AuthProvider";
 import { useClerk } from "@clerk/nextjs";
 import { ArrowRight, MapPin, Globe, Sparkles, Loader2, Zap, Map, Clock, Users, Star, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -182,7 +182,8 @@ function ClerkSignOutButton() {
 /* ─── Main Page ──────────────────────────────────── */
 export default function LandingPage() {
   const { user } = useAuthStore();
-  const clerkEnabled = useClerkEnabled();
+  const { clerkEnabled, isSignedIn } = useAuthStatus();
+  const planHref = isSignedIn ? "/plan" : "/auth/login?redirect_url=%2Fplan";
   const [userLocation, setUserLocation] = useState<UserLocation>({ city: "Your Location", country: "", loading: true });
   const [glitch, setGlitch] = useState(false);
   const [timeStr, setTimeStr] = useState("");
@@ -327,7 +328,7 @@ export default function LandingPage() {
                 <Link href="/auth/login">
                   <Button variant="ghost" className="text-ivory/70 hover:text-white text-sm">Log in</Button>
                 </Link>
-                <Link href="/plan">
+                <Link href="/auth/login?redirect_url=%2Fplan">
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.97 }}
@@ -404,7 +405,7 @@ export default function LandingPage() {
 
           {/* CTA buttons */}
           <motion.div variants={fadeUp} className="flex items-center gap-4 mt-1">
-            <Link href="/plan">
+            <Link href={planHref}>
               <motion.button
                 whileHover={{ scale: 1.05, boxShadow: "0 0 30px rgba(255,140,66,0.5)" }}
                 whileTap={{ scale: 0.96 }}

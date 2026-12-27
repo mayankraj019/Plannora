@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Globe, Search, ArrowLeft, MapPin, Loader2 } from "lucide-react";
+import { useAuthStatus } from "@/components/auth/AuthProvider";
 
 const IMAGE_POOL = [
   "/destinations/paris.jpg",
@@ -41,6 +42,7 @@ const fadeUp = {
 };
 
 export default function DestinationsPage() {
+  const { isSignedIn } = useAuthStatus();
   const [search, setSearch] = useState("");
   const [continent, setContinent] = useState("All");
   const [tag, setTag] = useState("All");
@@ -123,7 +125,7 @@ export default function DestinationsPage() {
           </div>
           <span className="font-display font-bold text-lg">Destinations</span>
         </div>
-        <Link href="/plan" className="ml-auto">
+        <Link href={isSignedIn ? "/plan" : "/auth/login?redirect_url=%2Fplan"} className="ml-auto">
           <motion.button
             whileHover={{ scale: 1.04, boxShadow: "0 0 20px rgba(255,140,66,0.4)" }}
             whileTap={{ scale: 0.97 }}
@@ -261,7 +263,7 @@ export default function DestinationsPage() {
                     </span>
                   </div>
                   {/* Plan button on hover */}
-                  <Link href={`/plan?destination=${encodeURIComponent(city.name)}`}
+                  <Link href={isSignedIn ? `/plan?destination=${encodeURIComponent(city.name)}` : `/auth/login?redirect_url=${encodeURIComponent(`/plan?destination=${city.name}`)}`}
                     onClick={(e) => e.stopPropagation()}
                     className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-md text-[#050A18] font-bold"

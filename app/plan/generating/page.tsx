@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { usePlannerStore } from "@/store/plannerStore";
+import { RequireAuth } from "@/components/auth/AuthProvider";
 
 const LOADING_MESSAGES = [
   "Geocoding your destination...",
@@ -34,7 +35,7 @@ async function geocodeDestination(query: string): Promise<{ lat: number; lng: nu
   return { lat: 48.8566, lng: 2.3522 };
 }
 
-export default function GeneratingPage() {
+function GeneratingContent() {
   const [messageIndex, setMessageIndex] = useState(0);
   const router = useRouter();
   const { destination, dates, companions, tripTypes, budgetTier, preferences, language, setCurrentItinerary } =
@@ -185,5 +186,13 @@ export default function GeneratingPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function GeneratingPage() {
+  return (
+    <RequireAuth>
+      <GeneratingContent />
+    </RequireAuth>
   );
 }
