@@ -3,16 +3,7 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
-import { MapPin, Calendar, Users, Wallet, Share, Download, Trash2, Edit2, MessageSquare, Clock, Coffee, UtensilsCrossed, Moon, TrendingUp, RefreshCw, BedDouble, ExternalLink, Plane, TrainFront, Bus, Loader2, Compass } from "lucide-react";
-
-const ItineraryMap = dynamic(() => import("@/components/map/ItineraryMap"), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-full flex items-center justify-center bg-[#0A0F1C]">
-      <Loader2 className="w-6 h-6 text-amber animate-spin" />
-    </div>
-  ),
-});
+import { MapPin, Calendar, Users, Wallet, Share, Download, Trash2, Edit2, MessageSquare, Clock, Coffee, UtensilsCrossed, Moon, TrendingUp, RefreshCw, BedDouble, ExternalLink, Plane, TrainFront, Bus, Compass } from "lucide-react";
 
 /* ── Travel Mode (plugin — isolated, feature-flagged) ── */
 const TravelModeOverlay = dynamic(
@@ -53,32 +44,10 @@ function TripPageContent() {
   const [travelModeActive, setTravelModeActive] = useState(false);
   const { step, setStep, currentItinerary, updateDay, addActivity, deleteActivity, language } = usePlannerStore();
 
-  // Extract all activities and restaurants for the map
-  // Memoised so that ItineraryMap's useEffect([activities]) doesn't fire on every re-render
+  // Extract all activities for map center fallback and Travel Mode
   const allActivities = useMemo(
     () => currentItinerary?.days?.flatMap((day: any) => day.activities) || [],
     [currentItinerary?.days]
-  );
-  const mapMarkers = useMemo(
-    () => [
-      ...allActivities.map((a: any) => ({ ...a, type: 'activity' })),
-      ...(currentItinerary?.recommendedRestaurants || currentItinerary?.restaurantRecommendations || []).map((r: any, i: number) => ({
-        ...r,
-        id: `rest_${i}`,
-        category: 'food',
-        type: 'restaurant',
-        time: "🍽️"
-      })),
-      ...(currentItinerary?.mustSeeAttractions || []).map((att: any, i: number) => ({
-        ...att,
-        id: `att_${i}`,
-        category: 'attraction',
-        type: 'attraction',
-        time: "🌟",
-        location: att.name
-      }))
-    ],
-    [allActivities, currentItinerary?.recommendedRestaurants, currentItinerary?.restaurantRecommendations, currentItinerary?.mustSeeAttractions]
   );
 
   if (!currentItinerary) {
@@ -520,24 +489,7 @@ function TripPageContent() {
                               )}
                             </div>
 
-                            <div className="mt-auto pt-3 border-t border-ivory/10 flex justify-between items-center gap-4 relative">
-                              {/* Map Pin Locator */}
-                              {att.coordinates && (
-                                <button
-                                  onClick={() => {
-                                    setActiveId(`att_${i}`);
-                                    // Scroll to map
-                                    const mapElement = document.querySelector(".h-\\[500px\\]");
-                                    if (mapElement) {
-                                      mapElement.scrollIntoView({ behavior: "smooth" });
-                                    }
-                                  }}
-                                  className="text-xs font-mono text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition-colors"
-                                >
-                                  <MapPin className="w-3.5 h-3.5" /> Locate on Map
-                                </button>
-                              )}
-
+                            <div className="mt-auto pt-3 border-t border-ivory/10 flex justify-end items-center gap-4 relative">
                               {/* Add to Itinerary Dropdown */}
                               <div className="relative">
                                 <button
@@ -679,20 +631,6 @@ function TripPageContent() {
             )}
 
           </div>
-        </div>
-
-        {/* Full Width Map — always centered on the actual destination */}
-        <div className="mt-16 h-[500px] w-full rounded-3xl overflow-hidden shadow-2xl border border-ivory/20 relative">
-          <div className="absolute top-4 left-4 z-10 bg-white/90 dark:bg-midnight/90 backdrop-blur-md px-4 py-2 rounded-lg shadow-lg font-semibold border border-ivory/20 text-sm">
-            📍 {currentItinerary.user_destination} Route Map
-          </div>
-          {mapMarkers.length > 0 && (
-            <ItineraryMap
-              activities={mapMarkers}
-              activeActivityId={activeId}
-              onActivityClick={setActiveId}
-            />
-          )}
         </div>
 
       </div>
