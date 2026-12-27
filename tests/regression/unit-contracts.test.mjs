@@ -309,9 +309,10 @@ test("Middleware, Onboarding, Nora & Schema Preservation Invariants", () => {
   assert.ok(navSrc.includes('"/plan"'));
 
   const landingSrc = fs.readFileSync(path.join(ROOT, "app/page.tsx"), "utf8");
-  assert.ok(landingSrc.includes("ItineraryMap"));
+  assert.ok(landingSrc.includes("DarkWorldMap"));
   assert.ok(landingSrc.includes("CITY_CARDS"));
   assert.ok(landingSrc.includes("/auth/login?redirect_url="));
+  assert.ok(fs.existsSync(path.join(ROOT, "components/map/ItineraryMap.tsx")));
 
   // Form submissions (auth forms + trip generation + regenerate day)
   const loginSrc = fs.readFileSync(path.join(ROOT, "app/auth/login/page.tsx"), "utf8");

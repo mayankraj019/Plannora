@@ -144,7 +144,9 @@ test("Phase 5 Curves, WebGL2 Shaders, Context Loss & Fallback Guarantees", () =>
   // No invalid <button> nested inside <Link>
   assert.ok(!landingSrc.includes("<motion.button"));
   assert.ok(landingSrc.includes("<NocheVivaHero />"));
-  assert.ok(landingSrc.includes("ItineraryMap"));
+  assert.ok(landingSrc.includes("<DarkWorldMap"));
+  assert.ok(landingSrc.includes("findNearestMapHub"));
+  assert.ok(!landingSrc.includes("PLANNORA AI TRAVEL"));
   assert.ok(landingSrc.includes("CITY_CARDS"));
   assert.ok(landingSrc.includes('href="/destinations"'));
 });
