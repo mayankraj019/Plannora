@@ -267,7 +267,7 @@ export default function LandingPage() {
             className="relative"
           >
             <div
-              className="relative h-[480px] lg:h-[560px] w-full rounded-2xl overflow-hidden"
+              className="relative h-[380px] sm:h-[480px] lg:h-[560px] w-full rounded-2xl overflow-hidden"
               style={{
                 border: "1px solid rgba(235, 225, 215, 0.16)",
                 boxShadow: "0 30px 80px rgba(0, 0, 0, 0.75)",
@@ -287,7 +287,7 @@ export default function LandingPage() {
               <ItineraryMap activities={DEMO_LOCATIONS} traceLiveLocation={true} />
 
               <div
-                className="absolute bottom-5 right-5 holo-card p-4 w-64"
+                className="absolute bottom-3 left-3 right-3 sm:left-auto sm:bottom-5 sm:right-5 holo-card p-4 sm:w-64"
                 style={{ background: "rgba(11,11,12,0.94)" }}
               >
                 <div className="flex items-center gap-3">

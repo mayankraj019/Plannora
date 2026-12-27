@@ -117,6 +117,7 @@ test("Phase 5 Curves, WebGL2 Shaders, Context Loss & Fallback Guarantees", () =>
     "utf8"
   );
   assert.ok(rendererSrc.includes("#version 300 es"));
+  assert.ok(rendererSrc.includes("max(W, H * 1.506)"));
   assert.ok(rendererSrc.includes("min(0.32, 0.022 + 1.02 * pow(abs(d), 1.5))"));
   assert.ok(rendererSrc.includes("0.0016 * clamp((0.87 - u) / 0.37, 0.0, 1.0)"));
   assert.ok(rendererSrc.includes("mix(day, night, u_nightAmount)"));

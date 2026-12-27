@@ -28,7 +28,8 @@ void main() {
   float ph = u_plate.z;
 
   float xf = px + a_uv.x * pw;
-  float d = (xf - W * 0.5) / W;
+  float refW = max(W, H * 1.506);
+  float d = (xf - W * 0.5) / refW;
   float r = min(0.32, 0.022 + 1.02 * pow(abs(d), 1.5));
   float x = xf + u_pieceOffset;
   float y = a_uv.y * ph - u_pan * r * H;
@@ -331,7 +332,8 @@ export function createCanvasFallbackRenderer(
       }
       for (const item of items) {
         const xfCenter = g.px + ((item.spec.u0 + item.spec.u1) * 0.5) * g.pw;
-        const d = (xfCenter - g.W * 0.5) / g.W;
+        const refW = Math.max(g.W, g.H * 1.506);
+        const d = (xfCenter - g.W * 0.5) / refW;
         const r = riseAtD(d);
         const offsetX = pieceOffsets[item.spec.id] ?? 0;
         const riseY = -pan * r * g.H;

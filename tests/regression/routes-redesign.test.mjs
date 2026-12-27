@@ -84,6 +84,15 @@ test("Phase 6 Shared Interactive Widgets & Auth: zero stale palette tokens and p
     assert.ok(!src.includes("nv-nav-logo"), `Unexpected nv-nav-logo found in ${rel}`);
   }
 
+  // Verify responsive mobile top bar prevents nav wrapping on portrait phones
+  const navSrc = fs.readFileSync(path.join(ROOT, "components/landing/NocheVivaNav.tsx"), "utf8");
+  assert.ok(navSrc.includes("nv-nav-mobile"));
+  assert.ok(navSrc.includes('id="nv-mobile-menu"'));
+  assert.ok(navSrc.includes("aria-expanded={mobileMenuOpen}"));
+  const cssSrc = fs.readFileSync(path.join(ROOT, "app/globals.css"), "utf8");
+  assert.ok(cssSrc.includes("@media (max-width: 767px)"));
+  assert.ok(cssSrc.includes(".nv-mobile-drawer"));
+
   // Verify fluorescent neon hexes & neon glow shadows are replaced by same-shade solids
   for (const rel of [
     "app/page.tsx",
