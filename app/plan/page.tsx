@@ -368,7 +368,7 @@ function PlanWizardContent() {
                     What&apos;s the <span className="text-[#FF8C42]">vibe?</span>
                   </h1>
                   <p className="text-sm sm:text-base text-[#ebe1d7]/65">
-                    Select up to 3 themes ({tripTypes.length}/3 chosen).
+                    Select as many themes as you like ({tripTypes.length} chosen).
                   </p>
                   <div className="flex flex-wrap gap-3 mt-2">
                     {VIBES.map((vibe) => {

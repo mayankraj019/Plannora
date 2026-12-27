@@ -93,16 +93,16 @@ test("Onboarding & Persistence: plannerStore defaults, 7-step mutations, localSt
   initial.setDates({ from: "2026-11-01", to: "2026-11-04" });
   initial.setCompanions("couple");
 
-  // Vibe selection must cap at 3 and allow toggling off
+  // Vibe selection allows any number of themes and toggling off
   const store = usePlannerStore.getState();
   store.toggleTripType("Culture");
   store.toggleTripType("Food");
   store.toggleTripType("Nature");
-  store.toggleTripType("Shopping"); // 4th should be ignored
-  assert.deepEqual(usePlannerStore.getState().tripTypes, ["Culture", "Food", "Nature"]);
+  store.toggleTripType("Shopping");
+  assert.deepEqual(usePlannerStore.getState().tripTypes, ["Culture", "Food", "Nature", "Shopping"]);
 
   usePlannerStore.getState().toggleTripType("Food");
-  assert.deepEqual(usePlannerStore.getState().tripTypes, ["Culture", "Nature"]);
+  assert.deepEqual(usePlannerStore.getState().tripTypes, ["Culture", "Nature", "Shopping"]);
 
   usePlannerStore.getState().setBudgetTier("luxury");
   usePlannerStore.getState().setPreferences({ mustSee: "Fushimi Inari" });

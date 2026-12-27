@@ -59,9 +59,7 @@ export const usePlannerStore = create<PlannerState>()(
         set((state) => ({
           tripTypes: state.tripTypes.includes(type)
             ? state.tripTypes.filter((t) => t !== type)
-            : state.tripTypes.length < 3
-              ? [...state.tripTypes, type]
-              : state.tripTypes,
+            : [...state.tripTypes, type],
         })),
       setBudgetTier: (tier) => set({ budgetTier: tier }),
       setPreferences: (prefs) =>
