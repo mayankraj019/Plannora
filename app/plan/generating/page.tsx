@@ -3,7 +3,6 @@
 import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
 import { usePlannerStore } from "@/store/plannerStore";
 import { RequireAuth } from "@/components/auth/AuthProvider";
 import { toast } from "@/store/toastStore";
@@ -149,13 +148,6 @@ function GeneratingContent() {
             alt="Plannora Logo"
             className="w-20 h-20 rounded-full object-contain"
           />
-          <motion.div
-            animate={{ scale: [1, 1.15, 1], opacity: [0.7, 1, 0.7] }}
-            transition={{ duration: 2, repeat: Infinity }}
-            className="absolute -top-1 -right-1"
-          >
-            <Sparkles className="w-5 h-5 text-[#D9A74A]" aria-hidden="true" />
-          </motion.div>
         </motion.div>
 
         <h1 className="text-2xl sm:text-3xl font-bold text-[#f4f2ee] mb-3">

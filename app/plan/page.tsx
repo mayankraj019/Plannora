@@ -11,7 +11,7 @@ import {
   ProgressBar,
   Textarea,
 } from "@/components/ui";
-import { ArrowRight, ArrowLeft, User, Users, MapPin, Sparkles, Loader2 } from "lucide-react";
+import { ArrowRight, ArrowLeft, User, Users, MapPin, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DayPicker } from "react-day-picker";
@@ -454,15 +454,7 @@ function PlanWizardContent() {
               <ArrowLeft className="w-4 h-4" /> Back
             </Button>
             <Button onClick={handleNext} size="lg" className="px-8">
-              {step === 7 ? (
-                <>
-                  Generate <Sparkles className="w-4 h-4" />
-                </>
-              ) : (
-                <>
-                  Next <ArrowRight className="w-4 h-4" />
-                </>
-              )}
+              {step === 7 ? "Generate" : "Next"} <ArrowRight className="w-4 h-4" />
             </Button>
           </div>
         </Card>

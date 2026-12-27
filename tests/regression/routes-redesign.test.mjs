@@ -98,7 +98,7 @@ test("Phase 6 Shared Interactive Widgets & Auth: zero stale palette tokens and p
   assert.ok(cssSrc.includes("@media (max-width: 767px)"));
   assert.ok(cssSrc.includes(".nv-mobile-drawer"));
 
-  // Verify fluorescent neon hexes & neon glow shadows are replaced by same-shade solids
+  // Verify fluorescent neon hexes, neon glow shadows, & Sparkles icons are removed
   for (const rel of [
     "app/page.tsx",
     "app/destinations/page.tsx",
@@ -111,6 +111,7 @@ test("Phase 6 Shared Interactive Widgets & Auth: zero stale palette tokens and p
     "components/ui/Button.tsx",
   ]) {
     const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    assert.ok(!src.includes("Sparkles"), `Sparkles icon still present in ${rel}`);
     for (const neonHex of ["#00F5D4", "#00F5FF", "#FF4D6D", "#FFD166"]) {
       assert.ok(!src.includes(neonHex), `Neon color ${neonHex} still present in ${rel}`);
     }

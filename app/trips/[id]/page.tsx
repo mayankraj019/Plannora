@@ -12,7 +12,6 @@ import {
   Share,
   Download,
   Trash2,
-  Sparkles,
   Clock,
   Coffee,
   UtensilsCrossed,
@@ -254,7 +253,7 @@ function TripPageContent() {
             href="/plan"
             className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-[#FF8C42]/15 text-[#FF8C42] border border-[#FF8C42]/30 hover:bg-[#FF8C42]/25 transition-colors whitespace-nowrap"
           >
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> Plan New Trip
+            <Compass className="w-3.5 h-3.5" aria-hidden="true" /> Plan New Trip
           </Link>
         }
       />
@@ -461,7 +460,7 @@ function TripPageContent() {
             >
               {[
                 { id: "itinerary", label: "Itinerary" },
-                { id: "guide", label: "✨ Guide" },
+                { id: "guide", label: "Guide" },
                 { id: "restaurants", label: "🍽️ Restaurants" },
                 { id: "budget", label: "💰 Budget" },
               ].map((tab) => {
