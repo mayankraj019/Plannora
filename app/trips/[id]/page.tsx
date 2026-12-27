@@ -32,7 +32,16 @@ const TravelModeOverlay = dynamic(
   { ssr: false, loading: () => null }
 );
 import DestinationGallery from "@/components/ui/DestinationGallery";
-import { AppHeader, Badge, Button, Card, Container } from "@/components/ui";
+import {
+  AppHeader,
+  Badge,
+  Button,
+  Card,
+  Container,
+  CurrencyConverter,
+  formatInr,
+  useLiveInrRate,
+} from "@/components/ui";
 import { usePlannerStore } from "@/store/plannerStore";
 import { RequireAuth } from "@/components/auth/AuthProvider";
 import { toast } from "@/store/toastStore";
@@ -85,7 +94,10 @@ function TripPageContent() {
   const [regeneratingDay, setRegeneratingDay] = useState<number | null>(null);
   const [addingAttractionIdx, setAddingAttractionIdx] = useState<number | null>(null);
   const [travelModeActive, setTravelModeActive] = useState(false);
+  const [showBudgetInInr, setShowBudgetInInr] = useState(false);
   const { currentItinerary, updateDay, addActivity, deleteActivity, language } = usePlannerStore();
+  const currCode = currentItinerary?.estimatedTotalCost?.currency || "USD";
+  const liveInr = useLiveInrRate(currCode);
 
   const allActivities = useMemo(
     () => currentItinerary?.days?.flatMap((day: any) => day.activities) || [],
@@ -225,8 +237,12 @@ function TripPageContent() {
     cost?.perDayMax ??
     (typeof cost?.max === "number" ? Math.round(cost.max / tripDaysCount) : undefined);
   const restaurants = currentItinerary.recommendedRestaurants || [];
-  const currCode = cost?.currency || "USD";
   const sym = cost?.currencySymbol || getCurrencySymbol(currCode);
+  const activeInrRate = showBudgetInInr && liveInr.rate ? liveInr.rate : null;
+  const formatBudgetVal = (val: number) =>
+    activeInrRate !== null
+      ? formatInr(val * activeInrRate)
+      : `${sym}${val.toLocaleString()}`;
 
   return (
     <div className="min-h-screen bg-[#0b0b0c] text-[#ebe1d7] font-body pb-24">
@@ -298,20 +314,35 @@ function TripPageContent() {
 
               {cost && (
                 <div className="bg-[#121215] border border-[#FF8C42]/30 p-5 rounded-2xl">
-                  <h2 className="font-semibold text-xs font-mono uppercase tracking-wider text-[#FF8C42] mb-2 flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4" aria-hidden="true" /> Estimated Budget
-                  </h2>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h2 className="font-semibold text-xs font-mono uppercase tracking-wider text-[#FF8C42] flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4" aria-hidden="true" /> Estimated Budget
+                    </h2>
+                    {currCode !== "INR" && (
+                      <button
+                        type="button"
+                        disabled={liveInr.rate === null}
+                        onClick={() => setShowBudgetInInr((prev) => !prev)}
+                        className="text-[11px] font-semibold px-2.5 py-1 rounded-full border border-[#FF8C42]/35 bg-[#FF8C42]/10 text-[#FF8C42] hover:bg-[#FF8C42]/20 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {activeInrRate !== null ? `Show ${currCode}` : "View in INR"}
+                      </button>
+                    )}
+                  </div>
                   <p className="text-2xl font-bold text-[#f4f2ee] mb-1">
-                    {sym}
-                    {cost.min.toLocaleString()} – {sym}
-                    {cost.max.toLocaleString()}
-                    <span className="text-sm font-normal text-[#ebe1d7]/55 ml-1.5">{currCode}</span>
+                    {formatBudgetVal(cost.min)} – {formatBudgetVal(cost.max)}
+                    <span className="text-sm font-normal text-[#ebe1d7]/55 ml-1.5">
+                      {activeInrRate !== null ? "INR" : currCode}
+                    </span>
                   </p>
+                  {currCode !== "INR" && !activeInrRate && liveInr.rate !== null && (
+                    <p className="text-xs font-medium text-[#2AB39A] mb-1">
+                      ≈ {formatInr(cost.min * liveInr.rate)} – {formatInr(cost.max * liveInr.rate)} INR
+                    </p>
+                  )}
                   {typeof perDayMin === "number" && typeof perDayMax === "number" && (
                     <p className="text-xs text-[#ebe1d7]/60 mb-4">
-                      ~{sym}
-                      {perDayMin.toLocaleString()}–{sym}
-                      {perDayMax.toLocaleString()}/day
+                      ~{formatBudgetVal(perDayMin)}–{formatBudgetVal(perDayMax)}/day
                     </p>
                   )}
                   <div className="space-y-2">
@@ -320,12 +351,12 @@ function TripPageContent() {
                         <div key={key} className="flex justify-between text-xs">
                           <span className="capitalize text-[#ebe1d7]/65">{key}</span>
                           <span className="font-semibold text-[#f4f2ee]">
-                            {sym}
-                            {val.toLocaleString()}
+                            {typeof val === "number" ? formatBudgetVal(val) : val}
                           </span>
                         </div>
                       ))}
                   </div>
+                  <CurrencyConverter defaultCurrency={currCode} initialAmount={cost.min} />
                   {cost.budgetTips?.length > 0 && (
                     <div className="mt-4 pt-4 border-t border-white/10">
                       <p className="text-xs font-semibold text-[#FF8C42] mb-2">Money-Saving Tips</p>
@@ -798,20 +829,33 @@ function TripPageContent() {
                     Total Estimated Trip Cost
                   </p>
                   <p className="text-3xl sm:text-5xl font-bold mb-1">
-                    {sym}
-                    {cost.min.toLocaleString()} – {sym}
-                    {cost.max.toLocaleString()}
+                    {formatBudgetVal(cost.min)} – {formatBudgetVal(cost.max)}
                   </p>
                   <p className="font-medium text-sm opacity-85">
-                    {currCode}
+                    {activeInrRate !== null ? "INR" : currCode}
                     {typeof perDayMin === "number" && typeof perDayMax === "number"
-                      ? ` · ~${sym}${perDayMin.toLocaleString()}–${sym}${perDayMax.toLocaleString()} per day`
+                      ? ` · ~${formatBudgetVal(perDayMin)}–${formatBudgetVal(perDayMax)} per day`
+                      : ""}
+                    {currCode !== "INR" && !activeInrRate && liveInr.rate !== null
+                      ? ` · ≈ ${formatInr(cost.min * liveInr.rate)} – ${formatInr(cost.max * liveInr.rate)} INR`
                       : ""}
                   </p>
                 </div>
 
                 <Card className="p-6 sm:p-8">
-                  <h2 className="font-bold text-xl text-[#f4f2ee] mb-6">Cost Breakdown</h2>
+                  <div className="flex items-center justify-between gap-4 mb-6">
+                    <h2 className="font-bold text-xl text-[#f4f2ee]">Cost Breakdown</h2>
+                    {currCode !== "INR" && (
+                      <button
+                        type="button"
+                        disabled={liveInr.rate === null}
+                        onClick={() => setShowBudgetInInr((prev) => !prev)}
+                        className="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#FF8C42]/35 bg-[#FF8C42]/10 text-[#FF8C42] hover:bg-[#FF8C42]/20 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {activeInrRate !== null ? `Show ${currCode}` : "Convert to INR"}
+                      </button>
+                    )}
+                  </div>
                   <div className="space-y-5">
                     {cost.breakdown &&
                       Object.entries(cost.breakdown).map(([key, val]: [string, any]) => {
@@ -822,8 +866,7 @@ function TripPageContent() {
                             <div className="flex justify-between text-sm mb-2">
                               <span className="capitalize font-medium text-[#ebe1d7]">{key}</span>
                               <span className="font-bold text-[#FF8C42]">
-                                {sym}
-                                {typeof val === "number" ? val.toLocaleString() : val}{" "}
+                                {typeof val === "number" ? formatBudgetVal(val) : val}{" "}
                                 <span className="text-[#ebe1d7]/50 font-normal">({pct}%)</span>
                               </span>
                             </div>

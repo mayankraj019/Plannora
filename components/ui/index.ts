@@ -15,6 +15,7 @@ export {
 export type { CardProps, CardVariant } from "./Card";
 export { Container } from "./Container";
 export type { ContainerProps, ContainerSize } from "./Container";
+export { CurrencyConverter, formatInr, useLiveInrRate } from "./CurrencyConverter";
 export { ErrorState } from "./ErrorState";
 export type { ErrorStateProps } from "./ErrorState";
 export { FormField, Textarea } from "./FormField";

@@ -34,6 +34,7 @@ test("Phase 6 Route Transformation: every page integrates the shared design syst
   assert.ok(tripSrc.includes("Container"));
   assert.ok(tripSrc.includes('role="tablist"'));
   assert.ok(tripSrc.includes("TravelModeOverlay"));
+  assert.ok(tripSrc.includes("CurrencyConverter"));
   assert.ok(tripSrc.includes("/api/trips/regenerate-day"));
   assert.ok(!tripSrc.includes("#0A0F1C"));
   assert.ok(!tripSrc.includes("text-cyan-400"));
@@ -86,9 +87,11 @@ test("Phase 6 Shared Interactive Widgets & Auth: zero stale palette tokens and p
     assert.ok(!src.includes("nv-nav-logo"), `Unexpected nv-nav-logo found in ${rel}`);
   }
 
-  // Verify responsive mobile top bar prevents nav wrapping on portrait phones
+  // Verify responsive mobile top bar & top-only Plannora wordmark
   const navSrc = fs.readFileSync(path.join(ROOT, "components/landing/NocheVivaNav.tsx"), "utf8");
   assert.ok(navSrc.includes("nv-nav-mobile"));
+  assert.ok(navSrc.includes("nv-nav-wordmark"));
+  assert.ok(navSrc.includes("scrolledDown"));
   assert.ok(navSrc.includes('id="nv-mobile-menu"'));
   assert.ok(navSrc.includes("aria-expanded={mobileMenuOpen}"));
   const cssSrc = fs.readFileSync(path.join(ROOT, "app/globals.css"), "utf8");

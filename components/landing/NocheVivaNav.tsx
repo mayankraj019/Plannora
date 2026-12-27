@@ -35,6 +35,16 @@ export default function NocheVivaNav() {
   const authenticated = Boolean(user || isSignedIn);
   const planHref = authenticated ? "/plan" : "/auth/login?redirect_url=%2Fplan";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolledDown, setScrolledDown] = useState(false);
+
+  useEffect(() => {
+    const syncScroll = () => {
+      setScrolledDown(window.scrollY > 16);
+    };
+    syncScroll();
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    return () => window.removeEventListener("scroll", syncScroll);
+  }, []);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -61,6 +71,16 @@ export default function NocheVivaNav() {
           features
         </a>
       </div>
+
+      <Link
+        href="/"
+        aria-label="Plannora home"
+        aria-hidden={scrolledDown}
+        tabIndex={scrolledDown ? -1 : 0}
+        className={`nv-nav-wordmark${scrolledDown ? " is-hidden" : ""}`}
+      >
+        PLANNORA
+      </Link>
 
       <div className="nv-nav-group">
         <a href="#destinations-grid" className="nv-nav-link">
@@ -93,8 +113,14 @@ export default function NocheVivaNav() {
 
       {/* Mobile single-row header (< 768px): zero awkward line wrapping */}
       <div className="nv-nav-mobile">
-        <Link href="/" className="nv-nav-brand" onClick={closeMenu}>
-          Plannora
+        <Link
+          href="/"
+          aria-hidden={scrolledDown}
+          tabIndex={scrolledDown ? -1 : 0}
+          className={`nv-nav-brand${scrolledDown ? " is-hidden" : ""}`}
+          onClick={closeMenu}
+        >
+          PLANNORA
         </Link>
 
         <div className="nv-nav-mobile-actions">

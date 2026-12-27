@@ -140,3 +140,27 @@ test(
     );
   }
 );
+
+test(
+  "Currency API: GET /api/currency validates input and serves live or direct INR rate",
+  { skip: !isUp ? `Server not reachable at ${BASE_URL}` : false },
+  async () => {
+    const badRes = await fetch(`${BASE_URL}/api/currency?base=INVALID1`);
+    assert.equal(badRes.status, 400);
+
+    const inrRes = await fetch(`${BASE_URL}/api/currency?base=INR`);
+    assert.equal(inrRes.status, 200);
+    const inrJson = await inrRes.json();
+    assert.equal(inrJson.success, true);
+    assert.equal(inrJson.rate, 1);
+
+    const gbpRes = await fetch(`${BASE_URL}/api/currency?base=GBP`);
+    assert.ok([200, 503].includes(gbpRes.status));
+    if (gbpRes.status === 200) {
+      const gbpJson = await gbpRes.json();
+      assert.equal(gbpJson.success, true);
+      assert.equal(gbpJson.target, "INR");
+      assert.ok(typeof gbpJson.rate === "number" && gbpJson.rate > 1);
+    }
+  }
+);

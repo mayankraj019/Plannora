@@ -396,6 +396,34 @@
   opacity: 0.78;
 }
 
+.nv-nav-wordmark {
+  position: absolute;
+  left: 50%;
+  top: max(14px, calc(30 * var(--u)));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: max(15px, calc(24 * var(--u)));
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  line-height: 1.2;
+  color: rgba(24, 24, 27, 0.85);
+  text-decoration: none;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.32);
+  white-space: nowrap;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.nv-nav-wordmark.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, -6px);
+  pointer-events: none;
+}
+
 .nv-nav-mobile,
 .nv-mobile-drawer {
   display: none;
@@ -403,13 +431,20 @@
 
 .nv-nav-brand {
   font-family: 'Montserrat', system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.01em;
-  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.85);
   text-decoration: none;
   line-height: 1;
   white-space: nowrap;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.nv-nav-brand.is-hidden {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
 }
 
 .nv-nav-mobile-actions {
@@ -459,7 +494,14 @@
   }
 
   .nv-nav-group {
-    gap: 16px;
+    gap: 14px;
+  }
+
+  .nv-nav-wordmark {
+    top: calc(14px + env(safe-area-inset-top));
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
   }
 }
 
@@ -471,7 +513,8 @@
     background: linear-gradient(180deg, rgba(11, 11, 12, 0.72) 0%, rgba(11, 11, 12, 0.24) 72%, transparent 100%);
   }
 
-  .nv-nav-group {
+  .nv-nav-group,
+  .nv-nav-wordmark {
     display: none;
   }
 
@@ -549,6 +592,14 @@
   .nv-nav-group {
     display: flex;
     gap: 18px;
+  }
+
+  .nv-nav-wordmark {
+    display: inline-flex;
+    top: 10px;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
   }
 
   .nv-nav-mobile,
