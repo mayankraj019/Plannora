@@ -146,6 +146,7 @@ test("Phase 5 Curves, WebGL2 Shaders, Context Loss & Fallback Guarantees", () =>
   assert.ok(landingSrc.includes("<NocheVivaHero />"));
   assert.ok(landingSrc.includes("<DarkWorldMap"));
   assert.ok(landingSrc.includes("findNearestMapHub"));
+  assert.ok(landingSrc.includes("DestinationsCurvedMarquee"));
   assert.ok(!landingSrc.includes("PLANNORA AI TRAVEL"));
   assert.ok(landingSrc.includes("CITY_CARDS"));
   assert.ok(landingSrc.includes('href="/destinations"'));

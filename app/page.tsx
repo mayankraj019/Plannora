@@ -8,6 +8,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useAuthStatus } from "@/components/auth/AuthProvider";
 import { ArrowRight, Compass, Globe, Map, Star, Zap } from "lucide-react";
 import NocheVivaHero from "@/components/landing/NocheVivaHero";
+import DestinationsCurvedMarquee from "@/components/landing/DestinationsCurvedMarquee";
 import DarkWorldMap, {
   findNearestMapHub,
   type ActiveMapPlace,
@@ -88,7 +89,6 @@ export default function LandingPage() {
   const authenticated = Boolean(user || isSignedIn);
   const planHref = authenticated ? "/plan" : "/auth/login?redirect_url=%2Fplan";
 
-  const [brokenCityImgs, setBrokenCityImgs] = useState<Record<string, boolean>>({});
   const [activeMapPlace, setActiveMapPlace] = useState<ActiveMapPlace | null>(null);
   const mapSectionRef = useRef<HTMLElement>(null);
 
@@ -209,13 +209,13 @@ export default function LandingPage() {
         </motion.div>
       </section>
 
-      {/* ══════════ POPULAR DESTINATIONS GRID ══════════ */}
+      {/* ══════════ POPULAR DESTINATIONS MARQUEE ══════════ */}
       <section
         id="destinations-grid"
-        className="relative z-10 px-4 md:px-6 pb-20 max-w-7xl mx-auto"
+        className="relative z-10 pb-20"
         style={{ borderTop: "1px solid rgba(235, 225, 215, 0.08)", paddingTop: "3.5rem" }}
       >
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-2 px-4 md:px-6 max-w-7xl mx-auto">
           <div>
             <p className="text-xs font-mono uppercase tracking-widest mb-1 text-[#ebe1d7]/45">Explore the world</p>
             <h2 className="text-2xl font-display font-bold text-white">
@@ -235,54 +235,7 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          {CITY_CARDS.map((city) => {
-            const target = `/plan?destination=${encodeURIComponent(city.name)}`;
-            const href = authenticated ? target : `/auth/login?redirect_url=${encodeURIComponent(target)}`;
-            return (
-              <Link key={city.name} href={href} className="block">
-                <motion.div
-                  className="relative h-60 rounded-2xl overflow-hidden cursor-pointer group"
-                  whileHover={{ scale: 1.03, y: -4 }}
-                  style={{ border: "1px solid rgba(235,225,215,0.12)" }}
-                >
-                  <img
-                    src={brokenCityImgs[city.name] ? `/api/images?query=${encodeURIComponent(city.name)}` : city.img}
-                    alt={city.name}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    loading="lazy"
-                    onError={() => {
-                      if (!brokenCityImgs[city.name]) {
-                        setBrokenCityImgs((prev) => ({ ...prev, [city.name]: true }));
-                      }
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0c] via-[#0b0b0c]/30 to-transparent" />
-                  <div
-                    className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    style={{ boxShadow: "inset 0 0 28px rgba(255,140,66,0.18)" }}
-                  />
-                  <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <span
-                      className="text-xs font-mono px-2.5 py-1 rounded-md font-semibold"
-                      style={{
-                        background: "rgba(255,140,66,0.9)",
-                        color: "#0b0b0c",
-                      }}
-                    >
-                      Plan →
-                    </span>
-                  </div>
-                  <div className="absolute bottom-0 left-0 right-0 p-4">
-                    <p className="text-white font-display font-bold text-base leading-tight">{city.name}</p>
-                    <p className="text-xs font-mono mt-0.5 text-[#ebe1d7]/70">{city.country}</p>
-                  </div>
-                </motion.div>
-              </Link>
-            );
-          })}
-        </div>
+        <DestinationsCurvedMarquee cities={CITY_CARDS} getHref={getCityPlanHref} />
       </section>
     </div>
   );
